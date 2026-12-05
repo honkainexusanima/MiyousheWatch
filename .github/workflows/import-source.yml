@@ -1,0 +1,42 @@
+name: Import MiyousheWatch source
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-source.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import source and APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f app/src/main/AndroidManifest.xml ]; then
+            echo "Source already imported; skipping."
+            exit 0
+          fi
+          curl -fL --retry 3 'https://aka.doubaocdn.com/s/B7yOxU0KNE' -o /tmp/MiyousheWatch-src.zip
+          unzip -q /tmp/MiyousheWatch-src.zip -d .
+          rm -f keystore.jks
+          mkdir -p dist
+          curl -fL --retry 3 'https://aka.doubaocdn.com/s/cd8KxmgLWX' -o dist/MiyousheWatch-armv7a.apk
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m 'Import MiyousheWatch 2.1.21 source and APK'
+          git push

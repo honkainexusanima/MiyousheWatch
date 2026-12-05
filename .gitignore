@@ -1,0 +1,10 @@
+# Local build and signing material
+keystore.jks
+*.jks
+*.keystore
+build/
+.build/
+.tmp/
+
+# Local test artifacts
+test-*/
