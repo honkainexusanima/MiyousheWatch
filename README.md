@@ -13,7 +13,7 @@
 ## 下载
 
 - APK（2.1.22 / versionCode 45）：https://aka.doubaocdn.com/s/ONlzGorHin
-- 源码包（2.1.22）：https://aka.doubaocdn.com/s/X5D3CqV59W
+- 源码包（2.1.22）：https://aka.doubaocdn.com/s/2aKH2YeyLA
 
 APK SHA-256：`ca92d96f82e8762375ca1d4aa8d7496b8ceef44ce495ed03854eccf33f491611`
 
