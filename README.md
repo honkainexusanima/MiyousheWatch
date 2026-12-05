@@ -2,20 +2,20 @@
 
 米游社手表版：原生 Java 手表客户端，适配 240×320 小屏与 armv7a，支持社区浏览、签到工具、搜索历史、游戏中心与发帖。
 
-## 2.1.22 发帖修复
+## 2.1.23 关于页检查更新
 
-- `releasePost/v2` 补齐必填 `gids`；普通帖 `content` 必须是 HTML，不能传纯文本。
-- 兼容 camelCase / snake_case 两套调用方字段，修复「氵帖」与社区经验批量发帖版块为 0 的问题。
-- 发帖页去掉重复的「官方视频」「官方网页发帖」入口，只保留文字/图片；官方网页发帖降为备用链接。
-- 版块不再静默选中第一个，改为上次使用版块；首次进入必须手动选择。标题限制 30 字。
-- 实测 `releasePost/v2` 返回 `retcode=0` 并拿到 `post_id`，测试帖已删除。
+- 「我的 → 关于米游社手表版」新增「检查更新」按钮，通过 GitHub 公开 `update.json` 读取最新版本。
+- 有新版本时显示版本号与「新功能」说明，点「下载安装包」走豆包下载直链，下载完成后自动调起系统安装器。
+- 更新清单仓库：`Winnie8964/MiyousheWatch-update`，只放版本号、豆包直链、SHA-256 和更新说明。
+- 关于页版本号改为从 `PackageManager` 读取，不再硬编码。
+- 保留 2.1.22 的 `gids` / HTML content / snake_case 发帖修复。
 
 ## 下载
 
-- APK（2.1.22 / versionCode 45）：https://aka.doubaocdn.com/s/ONlzGorHin
-- 源码包（2.1.22）：https://aka.doubaocdn.com/s/2aKH2YeyLA
+- APK（2.1.23 / versionCode 46）：https://aka.doubaocdn.com/s/q08G2UOUSn
+- 源码包（2.1.23）：https://aka.doubaocdn.com/s/gnSUpiOlk9
 
-APK SHA-256：`ca92d96f82e8762375ca1d4aa8d7496b8ceef44ce495ed03854eccf33f491611`
+APK SHA-256：`f79c27006f264c7b081a3274f0cd0cc66bd7936d46eb2773c57cfb6777bab02c`
 
 ## 构建
 
