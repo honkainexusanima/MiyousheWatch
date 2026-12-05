@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - '.github/workflows/import-source.yml'
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 permissions:
