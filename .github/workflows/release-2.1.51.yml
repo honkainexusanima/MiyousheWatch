@@ -1,0 +1,60 @@
+name: Release 2.1.51
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.51.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/SKjVKMfgTJ" -o MiyousheWatch-2.1.51-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/QzKdfrRiCM" -o MiyousheWatch-src-2.1.51.zip
+          echo "e26881f37e3ff57b5f3679cb95a2131b57ca9f9f7d7c0e11101d3a293e16946b  MiyousheWatch-2.1.51-armv7a.apk" | sha256sum -c
+          echo "742b8cb0884b304d8f000f65a126e6da3c9564002883c2c4ee41665e69a0d724  MiyousheWatch-src-2.1.51.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.51-armv7a.apk MiyousheWatch-src-2.1.51.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+## MiyousheWatch 2.1.51
+
+本版加入 HoYoLab 国际服扩展包与每日签到，并继续压缩运行内存。
+
+### HoYoLab 国际服
+
+- 新增可选 HoYoLab 扩展包，安装后可切换国际服线路。
+- 新增原神、星穹铁道、绝区零国际服每日签到。
+- 支持一键逐个签到、已签跳过、需验证时打开对应网页。
+- 扩展包下载直链已更新，仍校验文件大小与 SHA-256。
+
+### 内存优化
+
+- 图片内存缓存上限从 8MB 压到最大 4MB，小堆设备按 1/16 自动缩小。
+- 网络图片改为临时文件流式下载，避免整图放入 byte 数组。
+- 磁盘缓存读取按目标宽度采样，降低大图解码峰值。
+- 系统内存紧张或退到后台时自动释放图片缓存。
+
+### 版本
+
+- versionCode 74，versionName 2.1.51，armv7a，minSdk 19，targetSdk 33。
+- APK：657,128 字节
+- SHA-256：`e26881f37e3ff57b5f3679cb95a2131b57ca9f9f7d7c0e11101d3a293e16946b`
+EOF
+          gh release create v2.1.51 \
+            --title "MiyousheWatch 2.1.51" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.51-armv7a.apk \
+            MiyousheWatch-src-2.1.51.zip
