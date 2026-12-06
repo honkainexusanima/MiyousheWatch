@@ -1,0 +1,71 @@
+name: Publish historical releases
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-history.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch manifests
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/JAU8nH6oXj" -o release-manifest.tsv
+          curl -fsSL "https://aka.doubaocdn.com/s/h4BocTlESW" -o download-list.tsv
+          wc -l release-manifest.tsv download-list.tsv
+
+      - name: Download and verify assets
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, urllib.request, concurrent.futures
+          rows = [line.rstrip('\n').split('\t') for line in open('download-list.tsv') if line.strip()]
+          out = pathlib.Path('assets'); out.mkdir(exist_ok=True)
+          def fetch(row):
+              url, name, sha, size = row
+              p = out / name
+              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+              with urllib.request.urlopen(req, timeout=120) as r, open(p, 'wb') as f:
+                  while True:
+                      b = r.read(65536)
+                      if not b:
+                          break
+                      f.write(b)
+              got = hashlib.sha256(p.read_bytes()).hexdigest()
+              if p.stat().st_size != int(size) or got != sha:
+                  raise SystemExit(f'checksum mismatch: {name} {p.stat().st_size}/{size} {got}')
+              return name
+          with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+              for name in ex.map(fetch, rows):
+                  print('ok', name)
+          PY
+
+      - name: Create releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          while IFS=$'\t' read -r v vc an ash asz sn ssh; do
+            [ "$v" = "version" ] && continue
+            tag="v$v"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "skip existing $tag"
+              continue
+            fi
+            notes="历史版本回填。versionName $v，versionCode $vc，armv7a，minSdk 19。APK SHA-256: $ash"
+            if [ "$sn" != "-" ]; then
+              gh release create "$tag" "assets/$an" "assets/$sn" \
+                --title "MiyousheWatch $v" --notes "$notes" --latest=false
+            else
+              gh release create "$tag" "assets/$an" \
+                --title "MiyousheWatch $v" --notes "$notes" --latest=false
+            fi
+            echo "created $tag"
+          done < release-manifest.tsv
