@@ -1,0 +1,41 @@
+name: Deduplicate releases
+
+on:
+  push:
+    paths:
+      - '.github/workflows/dedupe-releases.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  dedupe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Remove duplicate release records
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api "repos/$REPO/releases?per_page=100" --paginate > releases.json
+          python3 - <<'PY'
+          import json, os, subprocess
+          from collections import defaultdict
+          repo = os.environ['REPO']
+          data = json.load(open('releases.json'))
+          groups = defaultdict(list)
+          for r in data:
+              groups[r['tag_name']].append(r['id'])
+          for tag, ids in groups.items():
+              if len(ids) > 1:
+                  print('duplicate', tag, ids)
+                  keep = min(ids)
+                  for rid in ids:
+                      if rid != keep:
+                          subprocess.run(['gh', 'api', '-X', 'DELETE', f'repos/{repo}/releases/{rid}'], check=True)
+                          print('deleted', rid)
+          print('done')
+          PY
