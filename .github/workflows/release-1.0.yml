@@ -13,6 +13,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
       - name: Download assets
         run: |
           curl -fsSL "https://aka.doubaocdn.com/s/a2trWxdaDe" -o MiyousheWatch-1.0-armv7a.apk
