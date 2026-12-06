@@ -25,23 +25,30 @@ jobs:
       - name: Download and verify assets
         run: |
           python3 - <<'PY'
-          import hashlib, pathlib, urllib.request, concurrent.futures
+          import hashlib, pathlib, time, urllib.request, concurrent.futures
           rows = [line.rstrip('\n').split('\t') for line in open('download-list.tsv') if line.strip()]
           out = pathlib.Path('assets'); out.mkdir(exist_ok=True)
           def fetch(row):
               url, name, sha, size = row
               p = out / name
-              req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
-              with urllib.request.urlopen(req, timeout=120) as r, open(p, 'wb') as f:
-                  while True:
-                      b = r.read(65536)
-                      if not b:
-                          break
-                      f.write(b)
-              got = hashlib.sha256(p.read_bytes()).hexdigest()
-              if p.stat().st_size != int(size) or got != sha:
-                  raise SystemExit(f'checksum mismatch: {name} {p.stat().st_size}/{size} {got}')
-              return name
+              last = None
+              for attempt in range(4):
+                  try:
+                      req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+                      with urllib.request.urlopen(req, timeout=120) as r, open(p, 'wb') as f:
+                          while True:
+                              b = r.read(65536)
+                              if not b:
+                                  break
+                              f.write(b)
+                      got = hashlib.sha256(p.read_bytes()).hexdigest()
+                      if p.stat().st_size == int(size) and got == sha:
+                          return name
+                      last = f'checksum mismatch: {p.stat().st_size}/{size} {got}'
+                  except Exception as e:
+                      last = str(e)
+                  time.sleep(2 * (attempt + 1))
+              raise SystemExit(f'failed {name}: {last}')
           with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
               for name in ex.map(fetch, rows):
                   print('ok', name)
@@ -53,7 +60,9 @@ jobs:
         run: |
           set -euo pipefail
           while IFS=$'\t' read -r v vc an ash asz sn ssh; do
-            [ "$v" = "version" ] && continue
+            if [ "$v" = "version" ]; then
+              continue
+            fi
             tag="v$v"
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "skip existing $tag"
