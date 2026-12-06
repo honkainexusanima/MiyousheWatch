@@ -1,0 +1,45 @@
+name: Release 2.1.46
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.46.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update README
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/5HGudQ2N6e" -o README.md
+          curl -fsSL "https://aka.doubaocdn.com/s/kymO9GuMGn" -o RELEASE_NOTES_2.1.46.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md RELEASE_NOTES_2.1.46.md
+          git commit -m "Update README for 2.1.46" || true
+          git push || true
+
+      - name: Download assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/lV4AIM2bBU" -o MiyousheWatch-2.1.46-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/ekvOUHK7y2" -o MiyousheWatch-src-2.1.46.zip
+          echo "912ee02c09d4f5d35c1bccdb810c3d052e23249c0f5aa853074af22227090b37  MiyousheWatch-2.1.46-armv7a.apk" | sha256sum -c
+          echo "a566a1084edbf4b306579942cf9b26551a0dff86c020444dba1e46c91ebc0c26  MiyousheWatch-src-2.1.46.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.46-armv7a.apk MiyousheWatch-src-2.1.46.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.46 \
+            --title "MiyousheWatch 2.1.46" \
+            --notes-file RELEASE_NOTES_2.1.46.md \
+            --latest \
+            MiyousheWatch-2.1.46-armv7a.apk \
+            MiyousheWatch-src-2.1.46.zip
