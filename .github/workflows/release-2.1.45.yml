@@ -1,0 +1,33 @@
+name: Release 2.1.45
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.45.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download release assets
+        run: |
+          mkdir -p release-assets
+          curl -fsSL "https://raw.githubusercontent.com/honkainexusanima/MiyousheWatch-update/main/release/MiyousheWatch-2.1.45-armv7a.apk" -o release-assets/MiyousheWatch-2.1.45-armv7a.apk
+          curl -fsSL "https://raw.githubusercontent.com/honkainexusanima/MiyousheWatch-update/main/release/MiyousheWatch-src-2.1.45.zip" -o release-assets/MiyousheWatch-src-2.1.45.zip
+          echo "ee826e0fceb093464ff645d7eed5c65bb0a6ecbb699c3badd76ac82a2a87e175  release-assets/MiyousheWatch-2.1.45-armv7a.apk" | sha256sum -c
+          echo "7a3ebf9d7fcf067bc4664cde67787e4c0e5cffb4f2dcb3a4ceedffeed136079a  release-assets/MiyousheWatch-src-2.1.45.zip" | sha256sum -c
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v2.1.45 >/dev/null 2>&1; then
+            gh release upload v2.1.45 release-assets/* --clobber
+            gh release edit v2.1.45 --title "MiyousheWatch 2.1.45" --notes-file RELEASE_NOTES.md --latest
+          else
+            gh release create v2.1.45 release-assets/* --title "MiyousheWatch 2.1.45" --notes-file RELEASE_NOTES.md --latest
+          fi
