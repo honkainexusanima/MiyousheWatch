@@ -1,0 +1,34 @@
+name: Publish 2.1.46 release
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.46b.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/lV4AIM2bBU" -o MiyousheWatch-2.1.46-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/ekvOUHK7y2" -o MiyousheWatch-src-2.1.46.zip
+          echo "912ee02c09d4f5d35c1bccdb810c3d052e23249c0f5aa853074af22227090b37  MiyousheWatch-2.1.46-armv7a.apk" | sha256sum -c
+          echo "a566a1084edbf4b306579942cf9b26551a0dff86c020444dba1e46c91ebc0c26  MiyousheWatch-src-2.1.46.zip" | sha256sum -c
+
+      - name: Publish
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.1.46
+          name: MiyousheWatch 2.1.46
+          body_path: RELEASE_NOTES_2.1.46.md
+          make_latest: true
+          files: |
+            MiyousheWatch-2.1.46-armv7a.apk
+            MiyousheWatch-src-2.1.46.zip
