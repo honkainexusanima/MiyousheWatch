@@ -1,0 +1,64 @@
+name: Release 2.1.58
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.58.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/Rtk9lFJcLZ" -o MiyousheWatch-2.1.58-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/FEX1A7PeN0" -o MiyousheWatch-src-2.1.58.zip
+          echo "f44249c4b98ec56dc6a1f11558237b002c0abbdf52955c8764f5fa401fb05f6f  MiyousheWatch-2.1.58-armv7a.apk" | sha256sum -c
+          echo "e01212096a1f2bf4bd6f95f7b46d48123c5e38f2498eed0fc40f13b2d19e9831  MiyousheWatch-src-2.1.58.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.58-armv7a.apk MiyousheWatch-src-2.1.58.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.58
+
+          本版新增签到记录、首页过滤和帖子复制功能。
+
+          ### 签到记录
+
+          - 手动签到方案、签到工具、定时签到的结果统一记录。
+          - 仅保存在本机，最多保留最近 30 次。
+          - 显示成功/失败/极验数量，可查看完整日志并复制。
+          - 「我的 → 功能 → 签到记录」和签到方案内均可进入。
+
+          ### 隐藏已浏览帖子
+
+          - 「我的 → 设置」新增开关。
+          - 首页信息流自动过滤最近 40 条浏览记录中的帖子。
+          - 全部被隐藏时可一键恢复显示。
+
+          ### 复制帖子标题和正文
+
+          - 帖子详情「更多操作」新增「复制标题和正文」。
+          - 自动把 HTML 正文转成纯文本，方便转发或存档。
+
+          ### 版本
+
+          - versionCode 81，versionName 2.1.58，armv7a，minSdk 19，targetSdk 33。
+          - APK：423,656 字节
+          - SHA-256：`f44249c4b98ec56dc6a1f11558237b002c0abbdf52955c8764f5fa401fb05f6f`
+          EOF
+          gh release create v2.1.58 \
+            --title "MiyousheWatch 2.1.58" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.58-armv7a.apk \
+            MiyousheWatch-src-2.1.58.zip
