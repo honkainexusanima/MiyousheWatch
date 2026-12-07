@@ -1,0 +1,59 @@
+name: Release 2.1.60
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.60.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/ya4UvZ9LKd" -o MiyousheWatch-2.1.60-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/4a5FXLa6kl" -o MiyousheWatch-src-2.1.60.zip
+          echo "df5557ee11930dac5bf8d889849f0edcffd6d6d980b6fd5c0c69fa50a3d51778  MiyousheWatch-2.1.60-armv7a.apk" | sha256sum -c
+          echo "a3fa6fafc4e5c700f3d89bc6e10e00b6ff6f0a64ed5dd060f4fba8cc0b3aaa66  MiyousheWatch-src-2.1.60.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.60-armv7a.apk MiyousheWatch-src-2.1.60.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.60
+
+          星布谷地有抽卡，但属于外观向「星海唤舟」，不是角色抽卡。本版接入官方公开卡池数据，补上概率、保底和花费分析。
+
+          ### 星布谷地卡池
+
+          - 读取官方公开接口，展示当前 6 个卡池：2 个服饰上新、1 个家具上新、3 个当季好礼。
+          - 每个卡池显示档期、最高品质基础/综合概率、10 抽保底、单品数量与概率合计、重复转化。
+          - 点卡片可查看全部单品概率和官方规则全文。
+          - 「保底/花费计算」支持输入当前垫抽和计划抽数，按 80 露芽/抽估算保底次数与人民币花费。
+          - 支持复制公开卡池数据链接、打开官方概率公示。
+
+          ### 抽卡记录说明
+
+          - 星布谷地目前没有个人抽卡记录网页链接，无法像原神/星铁那样粘贴 authkey 自动拉取历史。
+          - 因此本版只做官方公开卡池与保底分析，不伪造个人记录链接。
+
+          ### 版本
+
+          - versionCode 83，versionName 2.1.60，armv7a，minSdk 19，targetSdk 33。
+          - APK：431,848 字节
+          - SHA-256：`df5557ee11930dac5bf8d889849f0edcffd6d6d980b6fd5c0c69fa50a3d51778`
+          EOF
+          gh release create v2.1.60 \
+            --title "MiyousheWatch 2.1.60" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.60-armv7a.apk \
+            MiyousheWatch-src-2.1.60.zip
