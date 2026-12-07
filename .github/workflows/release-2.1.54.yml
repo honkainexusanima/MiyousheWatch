@@ -1,0 +1,59 @@
+name: Release 2.1.54
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.54.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/XgjpJ2Bg0v" -o MiyousheWatch-2.1.54-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/HhkKgmD45M" -o MiyousheWatch-src-2.1.54.zip
+          echo "39ae11b601db26299c627c64d4788743d14505fd22a49753b969b20a8be5c70b  MiyousheWatch-2.1.54-armv7a.apk" | sha256sum -c
+          echo "e736bc0458d9a2558a6859d288a49cce07373a1ad953178887960c83f8d73caf  MiyousheWatch-src-2.1.54.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.54-armv7a.apk MiyousheWatch-src-2.1.54.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.54
+
+          本版新增签到定时任务，并把云游戏接入首页签到方案。
+
+          ### 定时签到
+
+          - 签到方案新增「每日自动签到」，可设置小时和分钟。
+          - 到点后台执行已勾选的社区、游戏、云游戏签到。
+          - 结果通过通知栏提示；需要极验时会提醒打开签到方案。
+          - 定时任务不会自动发帖、评论或点赞。
+
+          ### 云游戏签到
+
+          - 首页签到方案新增「云原神」和「云绝区零」。
+          - 使用已保存的云游戏 Token 查询钱包，领取每日免费时长。
+          - 签到方案内提供「Token 管理」入口。
+
+          ### 版本
+
+          - versionCode 77，versionName 2.1.54，armv7a，minSdk 19，targetSdk 33。
+          - APK：665,320 字节
+          - SHA-256：`39ae11b601db26299c627c64d4788743d14505fd22a49753b969b20a8be5c70b`
+          EOF
+          gh release create v2.1.54 \
+            --title "MiyousheWatch 2.1.54" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.54-armv7a.apk \
+            MiyousheWatch-src-2.1.54.zip
