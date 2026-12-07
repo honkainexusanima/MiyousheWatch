@@ -1,0 +1,56 @@
+name: Release 2.1.62
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.62.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/1u6cmR9JVh" -o MiyousheWatch-2.1.62-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/g82ysAAdmf" -o MiyousheWatch-src-2.1.62.zip
+          echo "ea5a14902411e7e8cfb67b1d3bde71047773e28d8922628283993d893e59a72e  MiyousheWatch-2.1.62-armv7a.apk" | sha256sum -c
+          echo "fbc634181e6f274bf97c7dcc050e37cb17e0264ad68cefd5c9a9809ac7cf1c01  MiyousheWatch-src-2.1.62.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.62-armv7a.apk MiyousheWatch-src-2.1.62.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.62
+
+          更新下载源支持自选豆包或 GitHub。
+
+          ### 更新下载源
+
+          - 「我的 → 设置 → 更新下载源」可选 GitHub Release 或豆包加速。
+          - GitHub 为长期稳定源；豆包为临时加速链接，失效时自动回退 GitHub，不会卡在失败状态。
+          - 更新弹窗会显示当前下载源。
+
+          ### 安装链路
+
+          - 继续使用 2.1.61 的修复：下载后复制到应用内部，校验大小和 SHA-256，再通过 ExtFileProvider 交给系统安装器。
+
+          ### 版本
+
+          - versionCode 85，versionName 2.1.62，armv7a，minSdk 19，targetSdk 33。
+          - APK：435,944 字节
+          - SHA-256：`ea5a14902411e7e8cfb67b1d3bde71047773e28d8922628283993d893e59a72e`
+          EOF
+          gh release create v2.1.62 \
+            --title "MiyousheWatch 2.1.62" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.62-armv7a.apk \
+            MiyousheWatch-src-2.1.62.zip
