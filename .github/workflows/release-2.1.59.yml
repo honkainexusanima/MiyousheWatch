@@ -1,0 +1,64 @@
+name: Release 2.1.59
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.59.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/CU2mBJ9KlZ" -o MiyousheWatch-2.1.59-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/KrOMnUkVgj" -o MiyousheWatch-src-2.1.59.zip
+          echo "4260f6fee78bb04b4857fde704771244b2c41853b9e45454609520d9522734e8  MiyousheWatch-2.1.59-armv7a.apk" | sha256sum -c
+          echo "35146854e3a0e304d6e5a9bf194bd0dcd43c3d5fee94816eae8ce04d7d097c89  MiyousheWatch-src-2.1.59.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.59-armv7a.apk MiyousheWatch-src-2.1.59.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.59
+
+          本版新增首页屏蔽词、稍后读清单和签到记录导出。
+
+          ### 首页屏蔽词
+
+          - 「我的 → 设置 → 首页屏蔽词」，一行一个词，最多 50 个。
+          - 标题或正文命中任一词即过滤，支持中英文。
+          - 首页底部显示已过滤数量，可临时「显示全部」，不改动设置。
+          - 全部被过滤时可一键清除屏蔽词。
+
+          ### 稍后读
+
+          - 帖子「更多操作」加入或移出稍后读，本地最多 60 条。
+          - 「我的 → 功能 → 稍后读」查看清单，点卡片重新打开。
+          - 只保存标题、作者、封面和时间，不保存正文；支持单条移除与清空。
+
+          ### 签到记录导出
+
+          - 「签到记录」页新增「导出全部」，生成纯文本并调用系统分享。
+          - 无分享应用时自动复制到剪贴板。
+
+          ### 版本
+
+          - versionCode 82，versionName 2.1.59，armv7a，minSdk 19，targetSdk 33。
+          - APK：423,656 字节
+          - SHA-256：`4260f6fee78bb04b4857fde704771244b2c41853b9e45454609520d9522734e8`
+          EOF
+          gh release create v2.1.59 \
+            --title "MiyousheWatch 2.1.59" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.59-armv7a.apk \
+            MiyousheWatch-src-2.1.59.zip
