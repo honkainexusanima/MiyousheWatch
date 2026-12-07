@@ -1,0 +1,64 @@
+name: Release 2.1.53
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.53.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/Hri7p5jLbe" -o MiyousheWatch-2.1.53-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/49IyWggl5i" -o MiyousheWatch-src-2.1.53.zip
+          echo "ea6d2677c98b33b254fa8a084d69d504e629a75966302da3ff3da9297e1b5d7b  MiyousheWatch-2.1.53-armv7a.apk" | sha256sum -c
+          echo "6ae4e1d53903b866bb9b200b95f9d464564523c5fed8dad05ed311b4afd11f5c  MiyousheWatch-src-2.1.53.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.53-armv7a.apk MiyousheWatch-src-2.1.53.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.53
+
+          本版继续丰富浏览与省流功能，并保留 2.1.52 的内存优化。
+
+          ### 浏览历史
+
+          - 新增「我的 → 功能 → 浏览历史」，最多保留最近 40 条帖子。
+          - 记录标题、作者、封面和发帖时间，点击可直接重新打开。
+          - 支持一键清空，只删本机记录，不保存正文和评论。
+
+          ### 无图省流
+
+          - 新增「设置 → 无图省流模式」，开启后列表和正文大图不自动加载。
+          - 头像、图标等小图仍正常显示，兼顾省内存和可读性。
+          - 适合弱网、低内存手表和只看文字的浏览场景。
+
+          ### 内存与签到
+
+          - 保留「内存与性能」面板、省内存模式与立即释放图片内存。
+          - 保留 HoYoLab 上次签到结果和复制签到结果。
+          - 图片默认缓存上限 2MB、解码宽度 480px；标准模式 4MB / 720px。
+
+          ### 版本
+
+          - versionCode 76，versionName 2.1.53，armv7a，minSdk 19，targetSdk 33。
+          - APK：661,224 字节
+          - SHA-256：`ea6d2677c98b33b254fa8a084d69d504e629a75966302da3ff3da9297e1b5d7b`
+          EOF
+          gh release create v2.1.53 \
+            --title "MiyousheWatch 2.1.53" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.53-armv7a.apk \
+            MiyousheWatch-src-2.1.53.zip
