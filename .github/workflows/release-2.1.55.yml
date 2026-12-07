@@ -1,0 +1,53 @@
+name: Release 2.1.55
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.55.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/5wbqhqQYqo" -o MiyousheWatch-2.1.55-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/gx8qwdXvch" -o MiyousheWatch-src-2.1.55.zip
+          echo "6478969effe21e2718c949093618db2692f8c7653d4037bcd4062a6d8727f9c4  MiyousheWatch-2.1.55-armv7a.apk" | sha256sum -c
+          echo "79f0047c75a1391c7755dd7a997862c1c3ddc37cafe5247e53e95e1fa2a9ca31  MiyousheWatch-src-2.1.55.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.55-armv7a.apk MiyousheWatch-src-2.1.55.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.55
+
+          本版补充定时签到的系统权限入口。
+
+          ### 关闭电池优化
+
+          - 「我的 → 设置」新增「关闭电池优化」入口。
+          - 签到方案「定时签到」卡片内也可直接点按跳转。
+          - 关闭后系统更少限制后台执行，定时签到更稳定。
+          - 部分系统仍需在电池设置中手动允许后台运行。
+
+          ### 版本
+
+          - versionCode 78，versionName 2.1.55，armv7a，minSdk 19，targetSdk 33。
+          - APK：669,416 字节
+          - SHA-256：`6478969effe21e2718c949093618db2692f8c7653d4037bcd4062a6d8727f9c4`
+          EOF
+          gh release create v2.1.55 \
+            --title "MiyousheWatch 2.1.55" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.55-armv7a.apk \
+            MiyousheWatch-src-2.1.55.zip
