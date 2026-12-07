@@ -1,0 +1,58 @@
+name: Release 2.1.56
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.56.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/7VKjDCA77r" -o MiyousheWatch-2.1.56-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/SKDuD6ZWGW" -o MiyousheWatch-src-2.1.56.zip
+          echo "1aab9ce4459adda9f2064595481e9c97129a3d3fb35640709d11a43d6aea44b8  MiyousheWatch-2.1.56-armv7a.apk" | sha256sum -c
+          echo "e630d68b28e46472d6f5e8e2e770ab7ebf6d08726e8a900f58ac11a19a49e555  MiyousheWatch-src-2.1.56.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.56-armv7a.apk MiyousheWatch-src-2.1.56.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.56
+
+          本版改善签到工具的查询与补签流程。
+
+          ### 查看当前已完成任务
+
+          - 右上角新增「☑」小图标，点击只读查询今日签到状态。
+          - 覆盖 9 个社区版块和 7 个游戏签到。
+          - 弹窗逐项显示已完成、未完成、未绑定、需验证等状态。
+
+          ### 一键执行未完成项
+
+          - 右上角新增「未完成」入口。
+          - 查询后自动勾选未完成/需验证项目并执行。
+          - 已执行过的项目不会被重复提交。
+
+          ### 版本
+
+          - versionCode 79，versionName 2.1.56，armv7a，minSdk 19，targetSdk 33。
+          - APK：669,416 字节
+          - SHA-256：`1aab9ce4459adda9f2064595481e9c97129a3d3fb35640709d11a43d6aea44b8`
+          EOF
+          gh release create v2.1.56 \
+            --title "MiyousheWatch 2.1.56" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.56-armv7a.apk \
+            MiyousheWatch-src-2.1.56.zip
