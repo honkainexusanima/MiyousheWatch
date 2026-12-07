@@ -1,0 +1,60 @@
+name: Release 2.1.52
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.52.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/qKQxnUi0sD" -o MiyousheWatch-2.1.52-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/mz8Vh0hmI7" -o MiyousheWatch-src-2.1.52.zip
+          echo "bd2fabf429f56d170fe78ffa0f306a9b9519cf1051a1685574242689f74ee414  MiyousheWatch-2.1.52-armv7a.apk" | sha256sum -c
+          echo "a094615a9f72e701f94fe3a5620b1ed959ad874f550ffa1813ae18ed5904dfd3  MiyousheWatch-src-2.1.52.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.52-armv7a.apk MiyousheWatch-src-2.1.52.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.52
+
+          本版新增内存与性能面板，并继续压缩运行内存。
+
+          ### 内存与性能
+
+          - 新增「我的 → 内存与性能」入口，显示图片缓存与 Java 堆实时占用。
+          - 新增省内存模式：图片缓存上限 2MB、解码宽度上限 480px。
+          - 关闭省内存模式后恢复 4MB / 720px，保留更多大图细节。
+          - 新增「立即释放图片内存」，切换模式后旧缓存立即回收。
+          - 图片解码采样从 2 倍目标宽度收紧到 1.5 倍，降低解码峰值。
+          - 通用后台线程池 3→2，首页并发拉取 4→2。
+
+          ### HoYoLab 签到
+
+          - 签到完成后保存上次结果与时间，下次打开可直接查看。
+          - 新增「复制签到结果」，方便反馈或留存。
+
+          ### 版本
+
+          - versionCode 75，versionName 2.1.52，armv7a，minSdk 19，targetSdk 33。
+          - APK：657,128 字节
+          - SHA-256：`bd2fabf429f56d170fe78ffa0f306a9b9519cf1051a1685574242689f74ee414`
+          EOF
+          gh release create v2.1.52 \
+            --title "MiyousheWatch 2.1.52" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.52-armv7a.apk \
+            MiyousheWatch-src-2.1.52.zip
