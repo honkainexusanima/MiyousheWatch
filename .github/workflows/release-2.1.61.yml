@@ -1,0 +1,53 @@
+name: Release 2.1.61
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.61.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/w92NNFudRm" -o MiyousheWatch-2.1.61-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/4teEJ8jp3y" -o MiyousheWatch-src-2.1.61.zip
+          echo "1ad73334a4ad531d10fc757589ecb02cd43a3533ed3feccd38f4adaa653f5532  MiyousheWatch-2.1.61-armv7a.apk" | sha256sum -c
+          echo "f3a8909d00cd6f1224dab3dcc4351063ce455326e432e3fce8ab477e7c08f501  MiyousheWatch-src-2.1.61.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.61-armv7a.apk MiyousheWatch-src-2.1.61.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.61
+
+          修复应用内更新安装包下载与安装问题。
+
+          ### 修复内容
+
+          - 更新清单改用 GitHub Release 稳定直链，不再使用会过期的临时 CDN 链接。
+          - 下载完成后先复制到应用内部目录，避免系统安装器无法读取 DownloadManager 的 content URI。
+          - 安装前校验文件大小和 SHA-256，校验失败自动删除并提示重新下载。
+          - 通过应用内 ExtFileProvider 授予临时读权限，再交给系统安装器。
+
+          ### 版本
+
+          - versionCode 84，versionName 2.1.61，armv7a，minSdk 19，targetSdk 33。
+          - APK：431,848 字节
+          - SHA-256：`1ad73334a4ad531d10fc757589ecb02cd43a3533ed3feccd38f4adaa653f5532`
+          EOF
+          gh release create v2.1.61 \
+            --title "MiyousheWatch 2.1.61" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.61-armv7a.apk \
+            MiyousheWatch-src-2.1.61.zip
