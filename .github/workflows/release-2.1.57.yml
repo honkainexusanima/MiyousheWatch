@@ -1,0 +1,57 @@
+name: Release 2.1.57
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.57.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/CERBfTJ3uU" -o MiyousheWatch-2.1.57-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/w46r23fuqV" -o MiyousheWatch-src-2.1.57.zip
+          echo "4cc2248d4c852636eb12e6b47085ba289bed78bdc45ef4f323c11f41ea098d88  MiyousheWatch-2.1.57-armv7a.apk" | sha256sum -c
+          echo "9cc320b96f6b95798bb0626a698a71ccb57a9bd61382989c021f2e8305f57243  MiyousheWatch-src-2.1.57.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.57-armv7a.apk MiyousheWatch-src-2.1.57.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.57
+
+          体积优化版，功能和界面不变。
+
+          ### 体积变化
+
+          - 2.1.56：669,416 字节
+          - 2.1.57：419,560 字节
+          - 减少 249,856 字节，约 37.3%。
+
+          ### 优化方式
+
+          - R8 保留应用自身全部代码，仅裁剪 ZXing 未使用的类和方法。
+          - 移除调试信息，不改变签到、浏览、云游戏、定时任务等功能。
+          - 保留原签名，可直接覆盖安装。
+
+          ### 版本
+
+          - versionCode 80，versionName 2.1.57，armv7a，minSdk 19，targetSdk 33。
+          - SHA-256：`4cc2248d4c852636eb12e6b47085ba289bed78bdc45ef4f323c11f41ea098d88`
+          EOF
+          gh release create v2.1.57 \
+            --title "MiyousheWatch 2.1.57" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.57-armv7a.apk \
+            MiyousheWatch-src-2.1.57.zip
