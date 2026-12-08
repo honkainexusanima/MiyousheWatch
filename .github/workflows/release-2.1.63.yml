@@ -1,0 +1,52 @@
+name: Release 2.1.63
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.63.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/leP9bVJHjw" -o MiyousheWatch-2.1.63-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/5YtIljbNCE" -o MiyousheWatch-src-2.1.63.zip
+          echo "89d4da0e0b22b5990205311754625a5a17de0247ac922037a95715ef599fde24  MiyousheWatch-2.1.63-armv7a.apk" | sha256sum -c
+          echo "2d6c942e22c37150e204a725c85705c84474e24b645ac454b514e597fbd0747b  MiyousheWatch-src-2.1.63.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.63-armv7a.apk MiyousheWatch-src-2.1.63.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.63
+
+          抽卡链接页新增星布谷地入口，接入官方公开卡池数据链接。
+
+          ### 新增
+
+          - 「抽卡链接」页新增「星布谷地」按钮，点按直接打开官方公开卡池数据页。
+          - 星布谷地页的公开数据链接改名为「星布谷地抽卡链接（官方公开数据）」，点按可复制。
+          - 星布谷地没有个人抽卡记录公开接口，因此不生成 authkey 链接，也不伪造个人抽卡记录。
+
+          ### 版本
+
+          - versionCode 86，versionName 2.1.63，armv7a，minSdk 19，targetSdk 33。
+          - APK：435,944 字节
+          - SHA-256：`89d4da0e0b22b5990205311754625a5a17de0247ac922037a95715ef599fde24`
+          EOF
+          gh release create v2.1.63 \
+            --title "MiyousheWatch 2.1.63" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.63-armv7a.apk \
+            MiyousheWatch-src-2.1.63.zip
