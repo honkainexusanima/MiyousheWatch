@@ -1,0 +1,59 @@
+name: Release 2.1.69
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.69.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/L6TT2MaMlm" -o MiyousheWatch-2.1.69-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/4Md4uaYQqe" -o MiyousheWatch-src-2.1.69.zip
+          curl -fsSL "https://aka.doubaocdn.com/s/plzaBfHQRM" -o MiyousheWatch-Scan-ext-1.1.apk
+          echo "0543f1a833191e226d2c9a7ea6cd27c659f2edb7c9520538994cc5e171a0f94c  MiyousheWatch-2.1.69-armv7a.apk" | sha256sum -c
+          echo "336c974ca447cfd30ba7fae2291e0bf09f4d57a24151e3a9a89590f04e4addeb  MiyousheWatch-src-2.1.69.zip" | sha256sum -c
+          echo "868f873cf6bbd52a0fa72d97d30cfb6f2b5edeb1b0af0f02bcd9b19333fb1fe5  MiyousheWatch-Scan-ext-1.1.apk" | sha256sum -c
+          ls -l MiyousheWatch-2.1.69-armv7a.apk MiyousheWatch-src-2.1.69.zip MiyousheWatch-Scan-ext-1.1.apk
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.69
+
+          扫码助手 1.1：支持其他应用外接调用，并按调用应用逐个授权。
+
+          ### 扫码助手外接
+
+          - 外部应用使用 `startActivityForResult`，action 为 `com.miyoushe.watch.scan.action.SCAN`。
+          - 首次调用会进入授权页，可选择「仅本次允许」「始终允许该应用」「拒绝」。
+          - 已授权应用在扫码页顶部「授权」中管理，可逐个撤销或全部撤销。
+          - 每次确认登录仍需用户在扫码页亲自确认二维码；返回结果不含 Cookie 或 ticket。
+          - 成功返回 `result_type`、`app_name`、`message`；取消/失败返回 `error`。
+
+          ### 版本
+
+          - 主包 versionCode 92，versionName 2.1.69，armv7a，minSdk 19，targetSdk 33。
+          - 扫码扩展 versionCode 2，versionName 1.1。
+          - 主包：415,464 字节，SHA-256 `0543f1a833191e226d2c9a7ea6cd27c659f2edb7c9520538994cc5e171a0f94c`。
+          - 源码包：487,587 字节，SHA-256 `336c974ca447cfd30ba7fae2291e0bf09f4d57a24151e3a9a89590f04e4addeb`。
+          - 扫码扩展：57,841 字节，SHA-256 `868f873cf6bbd52a0fa72d97d30cfb6f2b5edeb1b0af0f02bcd9b19333fb1fe5`。
+          EOF
+          gh release create v2.1.69 \
+            --title "MiyousheWatch 2.1.69" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.69-armv7a.apk \
+            MiyousheWatch-src-2.1.69.zip \
+            MiyousheWatch-Scan-ext-1.1.apk
