@@ -1,0 +1,61 @@
+name: Remove feedback assistant and release 2.1.68
+
+on:
+  push:
+    paths:
+      - '.github/workflows/cleanup-feedback-2.1.68.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify 2.1.68 assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/EV86fSQsoE" -o MiyousheWatch-2.1.68-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/JcCGVMxTy0" -o MiyousheWatch-src-2.1.68.zip
+          echo "e4dc63fdb0faeb25cc2c99221aa39a6227fe6a69f3fa88a8e4f7a5f65f3a2381  MiyousheWatch-2.1.68-armv7a.apk" | sha256sum -c
+          echo "a4193aca5e4d20b9c6ba9b6cab5302ed619ae34c7ae06058e9d3381907a715d1  MiyousheWatch-src-2.1.68.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.68-armv7a.apk MiyousheWatch-src-2.1.68.zip
+
+      - name: Delete 2.1.67 release, tag and feedback asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete-asset v2.1.67 MiyousheWatch-Feedback-ext-1.0.apk --yes || true
+          gh release delete v2.1.67 --yes --cleanup-tag || true
+
+      - name: Create clean 2.1.68 release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.68
+
+          移除反馈助手扩展包及其主包入口，恢复不包含反馈助手的构建。
+
+          ### 移除
+
+          - 删除「我的 → 功能 → 反馈助手」入口。
+          - 删除主包内的反馈助手扩展下载页、包可见性配置和相关代码。
+          - 删除反馈助手扩展 APK 资产，不再提供 `com.miyoushe.watch.feedback`。
+          - 删除反馈助手扩展源码及构建脚本，不再随项目分发。
+          - 保留扫码扩展、原扫码入口和旧 GitHub Issue 反馈备用入口。
+
+          ### 版本
+
+          - 主包：versionCode 91，versionName 2.1.68，armv7a，minSdk 19，targetSdk 33
+          - 主包 APK：415,464 字节，SHA-256 `e4dc63fdb0faeb25cc2c99221aa39a6227fe6a69f3fa88a8e4f7a5f65f3a2381`
+          - 源码包：463,373 字节，SHA-256 `a4193aca5e4d20b9c6ba9b6cab5302ed619ae34c7ae06058e9d3381907a715d1`
+          EOF
+          gh release create v2.1.68 \
+            --title "MiyousheWatch 2.1.68" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.68-armv7a.apk \
+            MiyousheWatch-src-2.1.68.zip
