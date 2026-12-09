@@ -1,0 +1,62 @@
+name: Release 2.1.72
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.72.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/q0CvpgKfwZ" -o MiyousheWatch-2.1.72-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/utSNdF85Sf" -o MiyousheWatch-src-2.1.72.zip
+          echo "64092a9ef0fef6c157c9b24e93cf43ad3277d81685c66369237335e7de7e77b2  MiyousheWatch-2.1.72-armv7a.apk" | sha256sum -c
+          echo "783417e618e0a02b52701f0eba6a75646f469464c7aea3c7318c9c566d583785  MiyousheWatch-src-2.1.72.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.72-armv7a.apk MiyousheWatch-src-2.1.72.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.72
+
+          评论区支持排序、详细/紧凑两种显示形式，长评论自动折叠，头像与昵称可进入用户主页；同时保留 2.1.71 的包体与运行内存优化。
+
+          ### 评论区
+
+          - 新增「热度 / 最新」排序，切换后重新拉取评论并重置分页。
+          - 新增「详细 / 紧凑」两种显示形式：详细模式显示 IP 属地与保存入口；紧凑模式缩小头像、隐藏 IP、取消保存入口。
+          - 长评论按实际排版行数自动折叠：详细模式最多 3 行、紧凑模式最多 2 行，可点「展开全文 / 收起」。
+          - 主楼评论和楼中楼的用户头像、昵称均可点击进入用户主页。
+          - 排序与显示形式会写入本地偏好，下次打开帖子保持选择。
+
+          ### 包体与内存（2.1.71 起）
+
+          - 移除未使用的 sensebot AAR、OkHttp、Okio 与旧 GT3 WebView 页面。
+          - R8 开启裁剪与混淆，仅保留 Activity、App、JS 桥接等组件入口。
+          - 图片缓存：低配 2 MB→1.5 MB，常规 4 MB→3 MB；解码宽度 480→400、720→640。
+          - 极验图片改用 RGB_565，窗口关闭立即释放位图。
+          - 图标量化缩小：默认图标 256→128，游戏图标 120→96。
+
+          ### 版本
+
+          - 主包 versionCode 95，versionName 2.1.72，armv7a，minSdk 19，targetSdk 33。
+          - 主包：353,955 字节，SHA-256 `64092a9ef0fef6c157c9b24e93cf43ad3277d81685c66369237335e7de7e77b2`。
+          - 源码包：988,928 字节，SHA-256 `783417e618e0a02b52701f0eba6a75646f469464c7aea3c7318c9c566d583785`。
+          EOF
+          gh release create v2.1.72 \
+            --title "MiyousheWatch 2.1.72" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.72-armv7a.apk \
+            MiyousheWatch-src-2.1.72.zip
