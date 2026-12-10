@@ -1,0 +1,53 @@
+name: Release 2.1.73
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.73.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/FYDYDgFyfs" -o MiyousheWatch-2.1.73-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/XjvB3Y7lVy" -o MiyousheWatch-src-2.1.73.zip
+          echo "6385b92d9b1244781a634f349f7052b045abde90d28bbb4c0da8e79f92c43611  MiyousheWatch-2.1.73-armv7a.apk" | sha256sum -c
+          echo "0e19fa56b36c20681fc1f6e085d21a2697a16c4f45b2d267fed34237456297ca  MiyousheWatch-src-2.1.73.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.73-armv7a.apk MiyousheWatch-src-2.1.73.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.73
+
+          签到方案新增失败任务一键重试：执行完成后统计失败项，有失败任务时显示「重试失败任务 x 项」，没有失败任务时自动隐藏。
+
+          ### 失败重试
+
+          - 只在存在失败任务时显示重试按钮，并实时显示失败项数量。
+          - 点击后只重跑失败项，已完成或部分完成的任务不会重复执行，避免重复发帖、评论和点赞。
+          - 失败、登录失效、未绑定角色、限流、未配置 Token、无可用帖子都会进入重试队列。
+          - 重试同样支持极验弹窗，验证通过后继续执行。
+
+          ### 版本
+
+          - 主包 versionCode 96，versionName 2.1.73，armv7a，minSdk 19，targetSdk 33。
+          - 主包：353,955 字节，SHA-256 `6385b92d9b1244781a634f349f7052b045abde90d28bbb4c0da8e79f92c43611`。
+          - 源码包：444,107 字节，SHA-256 `0e19fa56b36c20681fc1f6e085d21a2697a16c4f45b2d267fed34237456297ca`。
+          EOF
+          gh release create v2.1.73 \
+            --title "MiyousheWatch 2.1.73" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.73-armv7a.apk \
+            MiyousheWatch-src-2.1.73.zip
