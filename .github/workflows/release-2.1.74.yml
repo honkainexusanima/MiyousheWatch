@@ -1,0 +1,53 @@
+name: Release 2.1.74
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.74.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/hYmg5Mi6r4" -o MiyousheWatch-2.1.74-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/EaWVOpppVT" -o MiyousheWatch-src-2.1.74.zip
+          echo "cd1a691f1c8ed85d051af4932a96d6a02920f13d94a14b18af09094ff1552f00  MiyousheWatch-2.1.74-armv7a.apk" | sha256sum -c
+          echo "c1f0ce03ed7e67f94b303c93bb298ea73b305297cb155ca2dba1020f5315d6ac  MiyousheWatch-src-2.1.74.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.74-armv7a.apk MiyousheWatch-src-2.1.74.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.74
+
+          每日社区经验的自动发帖与自动评论，正文末尾换行追加一行来源说明，内含项目开源地址与最新下载直链。
+
+          ### 落款
+
+          - 帖子：“本帖由米游社手表版每日社区经验签到发出，项目开源地址：… 最新下载直链：…”
+          - 评论：“本评论由米游社手表版每日社区经验签到发出，项目开源地址：… 最新下载直链：…”
+          - 两条链接的 `https://` 后都插入了“删除链接中的文字”，避免被风控当外链拦截；手动删掉这段字即为可用链接。
+          - 下载直链不写死：发帖前从 update.json 取最新 `apkUrlDoubao`，本地缓存 6 小时，取不到时回退到内置兜底地址。
+
+          ### 版本
+
+          - 主包 versionCode 97，versionName 2.1.74，armv7a，minSdk 19，targetSdk 33。
+          - 主包：358,051 字节，SHA-256 `cd1a691f1c8ed85d051af4932a96d6a02920f13d94a14b18af09094ff1552f00`。
+          - 源码包：446,061 字节，SHA-256 `c1f0ce03ed7e67f94b303c93bb298ea73b305297cb155ca2dba1020f5315d6ac`。
+          EOF
+          gh release create v2.1.74 \
+            --title "MiyousheWatch 2.1.74" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.74-armv7a.apk \
+            MiyousheWatch-src-2.1.74.zip
