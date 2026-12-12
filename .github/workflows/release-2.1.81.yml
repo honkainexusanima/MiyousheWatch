@@ -1,0 +1,31 @@
+name: release 2.1.81
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.81.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.81-armv7a.apk https://aka.doubaocdn.com/s/QEEQErkC6M
+          curl -fsSL -o MiyousheWatch-src-2.1.81.zip https://aka.doubaocdn.com/s/E8FVNOUPGi
+          echo "bead4d37d68c0dc7720e4808c5d5d5565631ca49294f727015665fde1faecddd  MiyousheWatch-2.1.81-armv7a.apk" > sums.txt
+          echo "f7d2f562f1013c3ec509c694df6ae3657e49956b84061edaccd80a26cfd69a9d  MiyousheWatch-src-2.1.81.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.81 \
+            --repo ${{ github.repository }} \
+            --title '2.1.81 图标尺寸收小' \
+            --latest \
+            --notes '导航 15→12dp、顶栏 20→15dp、点赞/评论/收藏 11→9dp、评论点赞 8dp、列表统计 9/8dp，图标本身裁掉透明边，整体与 9–11sp 文字同高。' \
+            MiyousheWatch-2.1.81-armv7a.apk MiyousheWatch-src-2.1.81.zip
