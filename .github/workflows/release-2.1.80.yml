@@ -1,0 +1,31 @@
+name: release 2.1.80
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.80.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.80-armv7a.apk https://aka.doubaocdn.com/s/JxiYvSORHA
+          curl -fsSL -o MiyousheWatch-src-2.1.80.zip https://aka.doubaocdn.com/s/Gu8Hvg38AQ
+          echo "f20f457c4ff4255cb39de5c53440969624613946b7d8e74b9235c4696d112922  MiyousheWatch-2.1.80-armv7a.apk" > sums.txt
+          echo "8bd3699c5ef8b4649309be2204e88baf9fab79256eef09ef5f87ec8aa7765cf1  MiyousheWatch-src-2.1.80.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.80 \
+            --repo ${{ github.repository }} \
+            --title '2.1.80 体积瘦身到 331KB' \
+            --latest \
+            --notes '不减功能前提下的瘦身：R8 合并包名与放宽访问限制、裁剪未用成员，图片统一降采样调色板，APK 整体 deflate-9 重压缩。380,570 -> 331,394 字节。' \
+            MiyousheWatch-2.1.80-armv7a.apk MiyousheWatch-src-2.1.80.zip
