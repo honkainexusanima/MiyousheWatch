@@ -1,0 +1,31 @@
+name: release 2.1.79
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.79.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.79-armv7a.apk https://aka.doubaocdn.com/s/l8RQPyDmxQ
+          curl -fsSL -o MiyousheWatch-src-2.1.79.zip https://aka.doubaocdn.com/s/6LuUBWdPCj
+          echo "7372ef6c84ba357ef7cbd2274e9945cbd3ea73a7ed5ea1e1158bd21da3f60e86  MiyousheWatch-2.1.79-armv7a.apk" > sums.txt
+          echo "838867c636b2e9499c703a9b38502f0f4e18b6838dd42f26ba20ebd2df956c6e  MiyousheWatch-src-2.1.79.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.79 \
+            --repo ${{ github.repository }} \
+            --title '2.1.79 全界面图标改用米游社资源包' \
+            --latest \
+            --notes '导航、顶栏、点赞/评论/收藏/分享、帖子统计、消息分类、勾选框、删除与播放图标全部换成米游社资源包里的原始 PNG，不再用字符与 emoji 充当图标。' \
+            MiyousheWatch-2.1.79-armv7a.apk MiyousheWatch-src-2.1.79.zip
