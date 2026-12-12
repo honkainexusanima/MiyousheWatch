@@ -1,0 +1,59 @@
+name: Release 2.1.76
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.76.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/MzSJ9R4xwJ" -o MiyousheWatch-2.1.76-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/u8hYsCBaGL" -o MiyousheWatch-src-2.1.76.zip
+          echo "db87b8ebcdfdb20cff70b081be81b991f8d3c0671b8cb65ecadeddd20d33f352  MiyousheWatch-2.1.76-armv7a.apk" | sha256sum -c
+          echo "8a14b7ac9ba7287a43d2d38112c7fdbefb710e158414d248ad05016279b0031b  MiyousheWatch-src-2.1.76.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.76-armv7a.apk MiyousheWatch-src-2.1.76.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.76
+
+          签到方案新增当日执行记录与剩余任务入口：每完成一项自动落盘，退出重进仍能看到今天的结果，跨天自动清空。
+
+          ### 当日记录
+
+          - 每完成一项（成功或失败）就写入本地当日记录，回到签到方案页直接显示原来的状态与颜色。
+          - 顶部汇总追加“今日已完成 x · 失败 y”。
+          - 记录只保留当天，第二天打开自动清空，重新从“待执行”开始。
+          - 定时/后台签到跑出的结果同样写入当日记录。
+
+          ### 剩余任务
+
+          - 有失败项时显示“重试失败任务 x 项”，只重跑失败项。
+          - 有当天还没跑过的选中项时显示“一键执行剩余任务 x 项”，只跑这些项，已完成的不会重复执行。
+          - 两项都没有时按钮自动隐藏；重新勾选某一项会回填它今天的执行结果。
+
+          ### 版本
+
+          - 主包 versionCode 99，versionName 2.1.76，armv7a，minSdk 19，targetSdk 33。
+          - 主包：358,051 字节，SHA-256 `db87b8ebcdfdb20cff70b081be81b991f8d3c0671b8cb65ecadeddd20d33f352`。
+          - 源码包：448,536 字节，SHA-256 `8a14b7ac9ba7287a43d2d38112c7fdbefb710e158414d248ad05016279b0031b`。
+          EOF
+          gh release create v2.1.76 \
+            --title "MiyousheWatch 2.1.76" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.76-armv7a.apk \
+            MiyousheWatch-src-2.1.76.zip
