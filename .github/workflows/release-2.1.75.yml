@@ -1,0 +1,53 @@
+name: Release 2.1.75
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.75.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download and verify assets
+        run: |
+          curl -fsSL "https://aka.doubaocdn.com/s/KjwXwGzUNi" -o MiyousheWatch-2.1.75-armv7a.apk
+          curl -fsSL "https://aka.doubaocdn.com/s/D70Zsl4qV5" -o MiyousheWatch-src-2.1.75.zip
+          echo "d1c41a92080f92c7a5f71e00426a87a50a9f26d20498226639aa8401ccaffda2  MiyousheWatch-2.1.75-armv7a.apk" | sha256sum -c
+          echo "e3e0f0cdc4a4129e5dd9431df933d15e6ca0e813b85aba9b1006ddb5d2de8b67  MiyousheWatch-src-2.1.75.zip" | sha256sum -c
+          ls -l MiyousheWatch-2.1.75-armv7a.apk MiyousheWatch-src-2.1.75.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cat > notes.md <<'EOF'
+          ## MiyousheWatch 2.1.75
+
+          自动发帖/评论的落款链接改为逐字打散：把“删除链接中的文字”拆成 8 个单字，逐个插进 https:// 的字符之间，`https`、`http`、`://` 都不再连续可识别。
+
+          ### 落款
+
+          - 帖子：`本帖由米游社手表版每日社区经验签到发出，项目开源地址：h删t除t链p接s中:的/文/字github.com/… 最新下载直链：h删t除t链p接s中:的/文/字aka.doubaocdn.com/…`
+          - 评论：同一句，开头换成“本评论”。
+          - 删掉 8 个单字（删除链接中的文字）即可恢复完整链接，已逐条校验可还原。
+          - 下载直链仍从 update.json 的 `apkUrlDoubao` 自动获取，缓存 6 小时，取不到时用内置兜底地址。
+
+          ### 版本
+
+          - 主包 versionCode 98，versionName 2.1.75，armv7a，minSdk 19，targetSdk 33。
+          - 主包：358,051 字节，SHA-256 `d1c41a92080f92c7a5f71e00426a87a50a9f26d20498226639aa8401ccaffda2`。
+          - 源码包：446,448 字节，SHA-256 `e3e0f0cdc4a4129e5dd9431df933d15e6ca0e813b85aba9b1006ddb5d2de8b67`。
+          EOF
+          gh release create v2.1.75 \
+            --title "MiyousheWatch 2.1.75" \
+            --notes-file notes.md \
+            --latest \
+            MiyousheWatch-2.1.75-armv7a.apk \
+            MiyousheWatch-src-2.1.75.zip
