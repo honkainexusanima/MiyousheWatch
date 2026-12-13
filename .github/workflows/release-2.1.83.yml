@@ -1,0 +1,33 @@
+name: release 2.1.83
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.83.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.83-armv7a.apk https://aka.doubaocdn.com/s/v45qsPMp8b
+          curl -fsSL -o MiyousheWatch-src-2.1.83.zip https://aka.doubaocdn.com/s/NCvQ2G5mAU
+          echo "b3c4402962fbadf4b2262a67e18e97fef16c365b509e904cc06825ecffff4d84  MiyousheWatch-2.1.83-armv7a.apk" > sums.txt
+          echo "577379d89f2ad32ddd1597c7eae04b945f23a540a08d228a18339cb40709a42c  MiyousheWatch-src-2.1.83.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Prepare stable asset name
+        run: cp MiyousheWatch-2.1.83-armv7a.apk MiyousheWatch-armv7a.apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.83 \
+            --repo ${{ github.repository }} \
+            --title '2.1.83 兜底下载地址改为永久链接' \
+            --latest \
+            --notes '自动发帖/评论落款里的“最新下载直链”断网兜底值不再写死某一次上传的豆包短链，改为 GitHub latest 固定文件名地址，永远指向最新版 APK；此后每次发布会额外上传一份不带版本号的 MiyousheWatch-armv7a.apk 供该地址使用。功能与 2.1.82 完全一致，体积不变。' \
+            MiyousheWatch-2.1.83-armv7a.apk MiyousheWatch-src-2.1.83.zip MiyousheWatch-armv7a.apk
