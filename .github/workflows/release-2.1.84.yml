@@ -1,0 +1,35 @@
+name: release 2.1.84
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.84.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.84-armv7a.apk https://aka.doubaocdn.com/s/shdC27sdhY
+          curl -fsSL -o MiyousheWatch-src-2.1.84.zip https://aka.doubaocdn.com/s/nbg3lKyvR9
+          curl -fsSL -o MiyousheWatch-Scan-ext-1.3.apk https://aka.doubaocdn.com/s/eimL7gZnul
+          echo "002e94f6e706627142ebde7d923322b7eb285e0fb7afcc023d4ac50458b50fb0  MiyousheWatch-2.1.84-armv7a.apk" > sums.txt
+          echo "b1d90be3df247f97a59f3bbe97c4d22f1704a13fa54946d03de43e95ff2ea4cb  MiyousheWatch-src-2.1.84.zip" >> sums.txt
+          echo "6733ceb09671c486023ef730199134112bab92a0ffa39c6eb6745fa4b6daf5a8  MiyousheWatch-Scan-ext-1.3.apk" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Prepare stable asset name
+        run: cp MiyousheWatch-2.1.84-armv7a.apk MiyousheWatch-armv7a.apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.84 \
+            --repo ${{ github.repository }} \
+            --title '2.1.84 扫码器识别与界面缩放修复' \
+            --latest \
+            --notes '扫码扩展 1.3：预览分辨率改取接近 720p（原来固定 640x480，远处二维码模块只剩两三个像素）；整帧扫不出时依次扫描中央 76%/54% 区域；新增补光（手电）开关；设备不支持连续对焦时改为定时触发单次对焦，解决预览发虚扫不上；解码线程加了 4 秒看门狗，不会卡死后再也不解。界面按屏幕最短边相对 240x320 的比例缩放，大屏手机/大屏手表上不再是小字小按钮，手表上保持原样。主应用扫码登录页二维码改为铺满屏宽并补上 4 模块静区，手机扫手表屏幕更容易识别。' \
+            MiyousheWatch-2.1.84-armv7a.apk MiyousheWatch-src-2.1.84.zip MiyousheWatch-Scan-ext-1.3.apk MiyousheWatch-armv7a.apk
