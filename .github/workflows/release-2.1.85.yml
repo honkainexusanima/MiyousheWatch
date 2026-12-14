@@ -15,7 +15,7 @@ jobs:
       - name: Download artifacts
         run: |
           curl -fsSL -o MiyousheWatch-2.1.85-armv7a.apk https://aka.doubaocdn.com/s/QS0WFdRgGi
-          curl -fsSL -o MiyousheWatch-src-2.1.85.zip https://aka.doubaocdn.com/s/7G7HFELiGi
+          curl -fsSL -o MiyousheWatch-src-2.1.85.zip https://aka.doubaocdn.com/s/7G7HFELiVa
           echo "27abd6017af5c6710ad8459241c6f0fce34936e2e3527bef1bdb224d92f135ac  MiyousheWatch-2.1.85-armv7a.apk" > sums.txt
           echo "44d7bafafdef0dd14f2d5c408cf7f10c160171a474205d8589b066aee92844dc  MiyousheWatch-src-2.1.85.zip" >> sums.txt
           sha256sum -c sums.txt
