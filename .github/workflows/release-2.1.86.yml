@@ -1,0 +1,33 @@
+name: release 2.1.86
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.86.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.86-armv7a.apk https://aka.doubaocdn.com/s/xS8fmcgnyV
+          curl -fsSL -o MiyousheWatch-src-2.1.86.zip https://aka.doubaocdn.com/s/Jx5RiRakm2
+          echo "79678b1748119730c647a8b7210288430ac79342eb9176c1eee1870b3420c5c2  MiyousheWatch-2.1.86-armv7a.apk" > sums.txt
+          echo "47a123713b44a6f780dfc2d5389e7963fa7ee4b4dbbe94dfb8fc1e7c4bc50794  MiyousheWatch-src-2.1.86.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Prepare stable asset name
+        run: cp MiyousheWatch-2.1.86-armv7a.apk MiyousheWatch-armv7a.apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.86 \
+            --repo ${{ github.repository }} \
+            --title '2.1.86 极验窗口放大' \
+            --latest \
+            --notes '极验验证窗口改为铺满可用区域，验证图按屏幕宽度显示（手表 150px→216px，每格 50px→72px，手机上最大 300dp），内容过高时内部可滚动，标题、提示、提交按钮固定在上下不被挤掉；格线加亮，提示与按钮字号上调。' \
+            MiyousheWatch-2.1.86-armv7a.apk MiyousheWatch-src-2.1.86.zip MiyousheWatch-armv7a.apk
