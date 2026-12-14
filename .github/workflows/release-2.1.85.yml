@@ -1,0 +1,33 @@
+name: release 2.1.85
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.85.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.85-armv7a.apk https://aka.doubaocdn.com/s/QS0WFdRgGi
+          curl -fsSL -o MiyousheWatch-src-2.1.85.zip https://aka.doubaocdn.com/s/7G7HFELiGi
+          echo "27abd6017af5c6710ad8459241c6f0fce34936e2e3527bef1bdb224d92f135ac  MiyousheWatch-2.1.85-armv7a.apk" > sums.txt
+          echo "44d7bafafdef0dd14f2d5c408cf7f10c160171a474205d8589b066aee92844dc  MiyousheWatch-src-2.1.85.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Prepare stable asset name
+        run: cp MiyousheWatch-2.1.85-armv7a.apk MiyousheWatch-armv7a.apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.85 \
+            --repo ${{ github.repository }} \
+            --title '2.1.85 签到页新增屏幕常亮开关' \
+            --latest \
+            --notes '签到方案页“每日自动签到”下方新增「屏幕常亮」卡片，点一下即开，状态存本地，下次进来保持；开启后停留签到页不自动熄屏，防止一键执行到一半被锁屏打断。' \
+            MiyousheWatch-2.1.85-armv7a.apk MiyousheWatch-src-2.1.85.zip MiyousheWatch-armv7a.apk
