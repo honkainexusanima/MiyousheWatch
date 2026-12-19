@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0A0E13</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:colorBackground">#0A0E13</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">#4EA1FF</item>
+        <item name="android:statusBarColor">#0A0E13</item>
+        <item name="android:navigationBarColor">#0A0E13</item>
+        <item name="android:alertDialogTheme">@style/AppDialogTheme</item>
+        <item name="android:dialogTheme">@style/AppDialogTheme</item>
+    </style>
+
+    <style name="AppDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:colorBackground">#151C24</item>
+        <item name="android:textColorPrimary">#E8EEF6</item>
+        <item name="android:textColorSecondary">#8D9AAA</item>
+        <item name="android:colorAccent">#4EA1FF</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:backgroundDimAmount">0.55</item>
+        <item name="android:listPreferredItemHeight">36dp</item>
+        <item name="android:listPreferredItemHeightSmall">36dp</item>
+    </style>
+</resources>

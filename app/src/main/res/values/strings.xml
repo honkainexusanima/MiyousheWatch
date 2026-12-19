@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">米游社手表版</string>
+    <string name="widget_name">米游社小组件</string>
+    <string name="widget_desc">米游社快捷入口：首页、论坛、发布、我的</string>
+</resources>

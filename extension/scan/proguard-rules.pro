@@ -1,0 +1,7 @@
+-keep class com.miyoushe.watch.scan.ScanLoginActivity { *; }
+-keep class com.miyoushe.watch.scan.ScanEntryActivity { *; }
+-keep class com.miyoushe.watch.scan.ScanApiActivity { *; }
+-keep class com.miyoushe.watch.scan.ScanAuthActivity { *; }
+-keep class com.miyoushe.watch.scan.ScanAuthManagerActivity { *; }
+-keep class com.miyoushe.watch.scan.QrApi$ApiException { *; }
+-dontwarn com.google.zxing.**

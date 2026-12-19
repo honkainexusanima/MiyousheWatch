@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.miyoushe.watch"
+    android:versionCode="117"
+    android:versionName="2.1.94">
+
+    <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="33" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <permission
+        android:name="com.miyoushe.watch.hoyolab.READ_CONFIG"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.miyoushe.watch.hoyolab.READ_CONFIG" />
+    <permission
+        android:name="com.miyoushe.watch.READ_SESSION"
+        android:protectionLevel="signature" />
+
+    <queries>
+        <package android:name="com.miyoushe.watch.hoyolab" />
+        <package android:name="com.miyoushe.watch.scan" />
+    </queries>
+
+    <uses-feature android:name="android.hardware.type.watch" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="true" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_default"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme"
+        android:hardwareAccelerated="true"
+        android:usesCleartextTraffic="true">
+
+        <provider
+            android:name=".ScanSessionProvider"
+            android:authorities="com.miyoushe.watch.session"
+            android:exported="true"
+            android:readPermission="com.miyoushe.watch.READ_SESSION" />
+
+        <activity
+            android:name=".CustomIconActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".ShortcutActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
+
+        <activity
+            android:name=".LanguageActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".LanguageDownloadActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:launchMode="singleTask" />
+
+        <activity-alias android:name=".IconYs" android:targetActivity=".MainActivity"
+            android:icon="@drawable/ic_default" android:label="@string/app_name"
+            android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconYsGame" android:targetActivity=".MainActivity"
+            android:icon="@drawable/ic_ys" android:label="@string/app_name"
+            android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconSr" android:targetActivity=".MainActivity"
+            android:icon="@drawable/ic_sr" android:label="@string/app_name"
+            android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconZzz" android:targetActivity=".MainActivity"
+            android:icon="@drawable/ic_zzz" android:label="@string/app_name"
+            android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconHna" android:targetActivity=".MainActivity"
+            android:icon="@drawable/ic_hna" android:label="@string/app_name"
+            android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".IconPlanet" android:targetActivity=".MainActivity"
+            android:icon="@drawable/ic_planet" android:label="@string/app_name"
+            android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity android:name=".LoginActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".VenusLoginActivity" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".QrLoginActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".CookieActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".BackupActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <receiver
+            android:name=".CheckInAlarmReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".WidgetProvider"
+            android:label="@string/widget_name"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+        <activity
+            android:name=".FontActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".FontDownloadActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".ScanExtActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/AppTheme" />
+        <activity android:name=".WaterPostActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CommunityExpActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".CheckInPlanActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".PostDetailActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".HistoryActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".CheckInHistoryActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".ReadLaterActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".PlanetGachaActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".FeedbackActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".WebActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".VenusActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".VenusTaskActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".GachaActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".VideoActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".ImageZoomActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".UserActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".PrivacyActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".SearchActivity" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".TopicActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".CollectionActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".ChatListActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".ChatActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".RoleActivity"
+            android:exported="false" />
+        <provider
+            android:name=".ExtFileProvider"
+            android:authorities="com.miyoushe.watch.ext"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <activity android:name=".CloudSignActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".GameCenterActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".HoyolabActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".HoyolabCheckinActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+    </application>
+</manifest>

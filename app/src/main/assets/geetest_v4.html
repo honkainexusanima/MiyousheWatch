@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>极验验证</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            /* 透明背景：由宿主 Dialog 绘制半透明遮罩，极验弹层浮在其上 */
+            background: transparent;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: #e6e6e6;
+        }
+        body {
+            /* 验证组件的根节点（.geetest_popup_wrap）可能被 SDK 直接挂在 body 下，这里用 flex 兜住：
+               无论 appendTo 是否生效，卡片都落在视口中线。
+               刻意不用 transform 居中——父级 transform 会生成包含块，把 .geetest_popup_ghost
+               的「fixed 全屏遮罩」压成卡片大小的局部块。 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #status {
+            /* 绝对定位：不参与 body 的 flex 居中，避免把卡片顶偏 */
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1;
+            padding: 16px 16px 8px;
+            font-size: 14px;
+            color: #d0d0d0;
+            text-align: center;
+            /* 只做提示，不挡下面验证卡片的点击 */
+            pointer-events: none;
+        }
+        #captcha {
+            /* appendTo 的宿主：铺满整页并居中，同时覆盖「SDK 接受 appendTo」与「SDK 自行挂到 body」两种行为 */
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 0;
+        }
+        .dot::after {
+            content: "";
+            animation: dots 1.2s steps(4, end) infinite;
+        }
+        @keyframes dots {
+            0% { content: ""; }
+            25% { content: "."; }
+            50% { content: ".."; }
+            75% { content: "..."; }
+        }
+        @media (prefers-color-scheme: light) {
+            #status { color: #666666; }
+        }
+    </style>
+</head>
+<body>
+<div id="status">正在加载验证组件<span class="dot"></span></div>
+<div id="captcha"></div>
+<script>
+    (function () {
+        "use strict";
+
+        // Java 侧通过 addJavascriptInterface 注入；页面在普通浏览器里打开时为空，做降级提示
+        var bridge = window.VenusBridge || null;
+        var sdkReady = false;
+        var started = false;
+
+        function emit(name, arg) {
+            // 注意：老 WebView 里 typeof bridge.method 不一定返回 "function"，
+            // 这里不做 typeof 判断，直接用 try/catch 兜住调用失败。
+            try {
+                if (!bridge) return;
+                if (arg === undefined) bridge[name]();
+                else bridge[name](String(arg));
+            } catch (e) {
+                // 桥接异常不影响页面自身流程
+            }
+        }
+
+        function setStatus(text) {
+            var el = document.getElementById("status");
+            if (el) el.textContent = text;
+        }
+
+        function onSdkLoaded() {
+            sdkReady = true;
+            if (typeof initGeetest4 !== "function") {
+                setStatus("验证组件初始化失败");
+                emit("onClose", "sdk-init-missing");
+                return;
+            }
+            setStatus("请完成验证");
+            emit("onReady");
+        }
+
+        function onSdkFailed() {
+            setStatus("验证组件加载失败，请检查网络后重试");
+            emit("onClose", "sdk-load-failed");
+        }
+
+        function loadSdk() {
+            var script = document.createElement("script");
+            // 极验第四代官方 Web SDK，与 TeyvatGuide 使用同一来源
+            script.src = "https://static.geetest.com/v4/gt4.js";
+            script.async = true;
+            script.onload = onSdkLoaded;
+            script.onerror = onSdkFailed;
+            document.head.appendChild(script);
+        }
+
+        /**
+         * 由 Java 侧在收到 onReady 后调用，注入米游社下发的验证参数。
+         * 参数与 TeyvatGuide 的 initGeetest4 调用保持一致：
+         *   captchaId ← aigis.data.gt
+         *   riskType  ← aigis.data.risk_type
+         *   userInfo.session_id ← aigis.session_id（服务端据此关联本次风控会话）
+         */
+        window.venusStart = function (configJson) {
+            if (started) return;
+            if (!sdkReady) {
+                setStatus("验证组件尚未就绪");
+                emit("onClose", "sdk-not-ready");
+                return;
+            }
+            var cfg;
+            try {
+                cfg = typeof configJson === "string" ? JSON.parse(configJson) : configJson;
+            } catch (e) {
+                setStatus("验证参数异常");
+                emit("onClose", "bad-config");
+                return;
+            }
+            if (!cfg || !cfg.captchaId) {
+                setStatus("验证参数缺失");
+                emit("onClose", "missing-captcha-id");
+                return;
+            }
+            started = true;
+            var cbFired = false;
+            setTimeout(function () {
+                if (!cbFired) setStatus("验证组件未响应，请关闭后重试");
+            }, 8000);
+
+            var options = {
+                captchaId: cfg.captchaId,
+                product: "float",
+                nextWidth: "100%",
+                lang: "zh-CN",
+                userInfo: JSON.stringify({ session_id: cfg.sessionId || "" }),
+                https: true,
+                protocol: "https"
+            };
+            // risk_type 决定验证形式（滑块 / 点选 / 图标等），缺失时交给极验自行决定
+            if (cfg.riskType) options.riskType = cfg.riskType;
+
+            try {
+                initGeetest4(options, function (captchaObj) {
+                    cbFired = true;
+                    var container = document.getElementById("captcha");
+                    if (container) container.innerHTML = "";
+                    try {
+                        captchaObj.appendTo("#captcha");
+                    } catch (e) {
+                        // popup 模式下 appendTo 失败不影响自动弹出
+                    }
+
+                    // popup 模式不会自动显示：必须主动 showCaptcha()，否则只剩一层暗色遮罩
+                    var popped = false;
+                    function popCaptcha() {
+                        if (popped) return;
+                        popped = true;
+                        try {
+                            if (typeof captchaObj.showCaptcha === "function") {
+                                captchaObj.showCaptcha();
+                                return;
+                            }
+                        } catch (e) {
+                            // 落到下面的兜底点击
+                        }
+                        try {
+                            var btn = document.querySelector(".geetest_btn, .geetest_holder, .geetest_popup_wrap");
+                            if (btn) btn.click();
+                        } catch (e) {
+                            // 忽略
+                        }
+                    }
+
+                    captchaObj.onReady(function () {
+                        setStatus("请完成验证");
+                        setTimeout(popCaptcha, 80);
+                    });
+                    // onReady 偶发不回调（老 WebView），兜底再弹一次
+                    setTimeout(popCaptcha, 1500);
+
+                    // v4 的验证结果在 onSuccess 里取（v3 是 onClose），这一步不能沿用 GT3 逻辑
+                    captchaObj.onSuccess(function () {
+                        var validate;
+                        try {
+                            validate = captchaObj.getValidate();
+                        } catch (e) {
+                            validate = null;
+                        }
+                        if (!validate) {
+                            emit("onClose", "empty-validate");
+                            return;
+                        }
+                        setStatus("验证通过");
+                        emit("onSuccess", JSON.stringify(validate));
+                    });
+
+                    captchaObj.onClose(function () {
+                        emit("onClose", "user-closed");
+                    });
+
+                    if (typeof captchaObj.onError === "function") {
+                        captchaObj.onError(function (err) {
+                            emit("onClose", "error:" + (err && err.code ? err.code : "unknown"));
+                        });
+                    }
+                });
+            } catch (e) {
+                setStatus("验证初始化失败");
+                emit("onClose", "init-throw");
+            }
+        };
+
+        if (document.readyState === "complete") loadSdk();
+        else window.addEventListener("load", loadSdk);
+    })();
+</script>
+</body>
+</html>
