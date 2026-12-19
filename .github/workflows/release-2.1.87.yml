@@ -1,0 +1,33 @@
+name: release 2.1.87
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.87.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.87-armv7a.apk https://aka.doubaocdn.com/s/mZYvFFTFkX
+          curl -fsSL -o MiyousheWatch-src-2.1.87.zip https://aka.doubaocdn.com/s/c4Ubv6qnSv
+          echo "cbfc4f04e9a1289b0fb77a3d56c7822902e6e680eee30462f40bfd7c3f07d2b4  MiyousheWatch-2.1.87-armv7a.apk" > sums.txt
+          echo "01c8920eaa453bdbda6451439b128c64113ced602276d1c7f8321ed16b6018be  MiyousheWatch-src-2.1.87.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Prepare stable asset name
+        run: cp MiyousheWatch-2.1.87-armv7a.apk MiyousheWatch-armv7a.apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.87 \
+            --repo ${{ github.repository }} \
+            --title '2.1.87 社区签到 not login 修复' \
+            --latest \
+            --notes '社区签到不再直接显示服务端原文 not login：签到前先做登录态体检，Cookie 缺 ltoken / cookie_token 时自动用 stoken 换票补齐；换票失败，或接口返回 -100 / 10001 / 110 及 not login、登录失效等文案时，统一提示「登录失效：请重新登录」，并自动重试一次换票。游戏签到与社区签到共用该判定。版本 2.1.87 / versionCode 110，331394 字节。' \
+            MiyousheWatch-2.1.87-armv7a.apk MiyousheWatch-src-2.1.87.zip MiyousheWatch-armv7a.apk
