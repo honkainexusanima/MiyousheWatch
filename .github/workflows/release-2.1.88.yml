@@ -1,0 +1,33 @@
+name: release 2.1.88
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-2.1.88.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        run: |
+          curl -fsSL -o MiyousheWatch-2.1.88-armv7a.apk https://aka.doubaocdn.com/s/RP9dpuP1Ux
+          curl -fsSL -o MiyousheWatch-src-2.1.88.zip https://aka.doubaocdn.com/s/t8OiV1giUD
+          echo "9e4b66c2b1c30eadb49883263bcfa21e97cbd10e5c5698f4250a6f459d465759  MiyousheWatch-2.1.88-armv7a.apk" > sums.txt
+          echo "8b34d0346d99f6f976935683c5f7d99095c0985be26e2ec75b14826395deb08f  MiyousheWatch-src-2.1.88.zip" >> sums.txt
+          sha256sum -c sums.txt
+      - name: Prepare stable asset name
+        run: cp MiyousheWatch-2.1.88-armv7a.apk MiyousheWatch-armv7a.apk
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v2.1.88 \
+            --repo ${{ github.repository }} \
+            --title '2.1.88 对照网页版补齐官方频道与只看楼主' \
+            --latest \
+            --notes '对照 miyoushe.com 网页版补齐缺失功能：首页新增「官方」频道，直接取官方公告/活动/资讯流；帖子评论区新增「筛选：全部 / 只看楼主」，切换只过滤已加载评论、不重新请求网络；发现页社区工具新增「观测枢」「米游铺」直达入口。版本 2.1.88 / versionCode 111，335490 字节。' \
+            MiyousheWatch-2.1.88-armv7a.apk MiyousheWatch-src-2.1.88.zip MiyousheWatch-armv7a.apk
