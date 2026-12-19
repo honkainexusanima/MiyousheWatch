@@ -387,6 +387,7 @@ public class PostDetailActivity extends Activity {
         TextView body = Ui.text(this, "", 13, Ui.TEXT);
         body.setLineSpacing(Ui.dp(this, 2), 1.25f);
         bindBodyLinks(body, html);
+        CopyText.attach(body);
         content.addView(body);
 
         for (String url : images) {
@@ -1064,7 +1065,7 @@ public class PostDetailActivity extends Activity {
     private void addCollapsibleText(LinearLayout card, String text, int size, int collapsedLines) {
         TextView body = Ui.text(this, text, size, Ui.TEXT);
         body.setPadding(0, Ui.dp(this, 4), 0, 0);
-        body.setTextIsSelectable(true);
+        CopyText.attach(body);
         body.setMaxLines(collapsedLines);
         body.setEllipsize(TextUtils.TruncateAt.END);
         card.addView(body);

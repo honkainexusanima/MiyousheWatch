@@ -143,6 +143,7 @@ public class ChatActivity extends Activity {
         t.setBackground(Ui.round(mine ? Ui.CARD2 : Ui.CARD, 9, this));
         t.setPadding(Ui.dp(this, 7), Ui.dp(this, 5), Ui.dp(this, 7), Ui.dp(this, 5));
         t.setMaxWidth(Ui.dp(this, 190));
+        CopyText.attach(t);
         wrap.addView(t);
         return wrap;
     }

@@ -327,6 +327,7 @@ public final class Widgets {
             body.setMaxLines(4);
             body.setEllipsize(TextUtils.TruncateAt.END);
             body.setPadding(0, Ui.dp(a, 4), 0, 0);
+            CopyText.attach(body);
             card.addView(body);
         }
         if (!n.postTitle.isEmpty()) {

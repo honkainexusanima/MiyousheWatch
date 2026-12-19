@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.miyoushe.watch"
-    android:versionCode="118"
-    android:versionName="2.1.95">
+    android:versionCode="119"
+    android:versionName="2.1.96">
 
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="33" />
 
@@ -50,6 +50,11 @@
             android:authorities="com.miyoushe.watch.session"
             android:exported="true"
             android:readPermission="com.miyoushe.watch.READ_SESSION" />
+
+        <activity
+            android:name=".TextSelectActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity
             android:name=".CustomIconActivity"
