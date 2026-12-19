@@ -136,7 +136,7 @@ public class CheckInPlanActivity extends Activity {
         alarmState = Ui.text(this, "", 10, Ui.SUB);
         alarmState.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
         alarmCard.addView(alarmState);
-        TextView alarmNote = Ui.text(this, "定时任务只执行社区、游戏和云游戏签到，不自动发帖/评论/点赞。", 9, Ui.SUB);
+        TextView alarmNote = Ui.text(this, "定时任务只做签到。", 9, Ui.SUB);
         alarmCard.addView(alarmNote);
         batteryState = Ui.text(this, "", 9, Ui.SUB);
         batteryState.setPadding(0, Ui.dp(this, 4), 0, 0);

@@ -121,14 +121,11 @@ public class ComposeTab extends BaseTab {
         status.setPadding(0, Ui.dp(act, 6), 0, 0);
         content.addView(status);
 
-        TextView official = Ui.text(act, "官方网页发帖（备用）", 10, Ui.SUB);
+        TextView official = Ui.text(act, "网页版发帖", 10, Ui.SUB);
         official.setPadding(0, Ui.dp(act, 8), 0, 0);
         official.setOnClickListener(v -> openOfficialPublish());
         content.addView(official);
 
-        content.addView(gap(6));
-        TextView tip = Ui.text(act, "原生发帖支持文字与图片；图片会先上传到米游社图床。失败时会显示服务端返回的具体原因。", 10, Ui.SUB);
-        content.addView(tip);
 
         loadForums();
     }

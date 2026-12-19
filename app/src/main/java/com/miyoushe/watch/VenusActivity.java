@@ -26,7 +26,7 @@ public class VenusActivity extends Activity {
         wasLogged = VenusAuth.loggedIn();
         LinearLayout root = Ui.col(this);
         root.setBackgroundColor(Ui.BG);
-        root.addView(Widgets.topBar(this, "签到工具", null, null));
+        root.addView(Widgets.topBar(this, "抽卡与云游戏", null, null));
         ScrollView scroll = new ScrollView(this);
         scroll.setVerticalScrollBarEnabled(false);
         content = Ui.col(this);
@@ -50,8 +50,6 @@ public class VenusActivity extends Activity {
 
         LinearLayout group = Ui.col(this);
         group.setBackground(Ui.round(Ui.CARD, 12, this));
-        group.addView(action("签到", "9 社区 + 7 游戏，勾选后一键执行", v -> open(VenusTaskActivity.class)));
-        group.addView(Ui.divider(this));
         group.addView(action("抽卡记录", "用 stoken 自动生成原神 / 绝区零链接", v -> open(GachaActivity.class)));
         group.addView(Ui.divider(this));
         group.addView(action("云游戏签到", "云原神 / 云绝区零钱包免费时长", v -> open(CloudSignActivity.class)));

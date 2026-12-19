@@ -838,8 +838,13 @@ public final class Api {
             body.put("entity_id", uid);
         } catch (Exception ignored) {
         }
-        String path = follow ? "/timeline/wapi/follow" : "/timeline/wapi/unfollow";
-        return Http.parse(Http.post(Http.bbs(), path, body).toString());
+        String path = follow ? "/timeline/api/follow" : "/timeline/api/unfollow";
+        Http.Resp r = Http.parse(Http.postBbs(path, body.toString(), null).toString());
+        if (r.code == -10001 || r.code == -100 || r.code == 404) {
+            String legacy = follow ? "/timeline/wapi/follow" : "/timeline/wapi/unfollow";
+            r = Http.parse(Http.postBbs(legacy, body.toString(), null).toString());
+        }
+        return r;
     }
 
     /** 收藏 / 取消收藏帖子。 */
@@ -850,7 +855,11 @@ public final class Api {
             if (cancel) body.put("is_cancel", 1);
         } catch (Exception ignored) {
         }
-        return Http.parse(Http.post(Http.bbs(), "/post/wapi/collectPost", body).toString());
+        Http.Resp r = Http.parse(Http.postBbs("/post/api/collectPost", body.toString(), null).toString());
+        if (r.code == -10001 || r.code == -100 || r.code == 404) {
+            r = Http.parse(Http.postBbs("/post/wapi/collectPost", body.toString(), null).toString());
+        }
+        return r;
     }
 
     /** 删除自己的帖子。 */
@@ -871,7 +880,11 @@ public final class Api {
             body.put("post_id", postId);
             body.put("reply_id", replyId);
         } catch (Exception ignored) {}
-        return Http.parse(Http.post(Http.bbs(), "/post/wapi/deleteReply", body).toString());
+        Http.Resp r = Http.parse(Http.postBbs("/post/api/deleteReply", body.toString(), null).toString());
+        if (r.code == -10001 || r.code == -100 || r.code == 404) {
+            r = Http.parse(Http.postBbs("/post/wapi/deleteReply", body.toString(), null).toString());
+        }
+        return r;
     }
 
     public static Map<String, Boolean> bbsSignStatus() throws IOException, ApiException {
@@ -1915,15 +1928,26 @@ public final class Api {
     }
 
     public static Http.Resp upvote(String postId, boolean up) throws IOException {
+        // 官方网页通道的 wapi 写接口对 App 登录态返回 -100；点赞走 sapi，取消只传 is_cancel。
         JSONObject body = new JSONObject();
         try {
             body.put("post_id", postId);
-            body.put("is_upvote", up);
-            // 取消点赞必须带 is_cancel=true，只把 is_upvote 设为 false 服务端仍保持已赞。
-            body.put("is_cancel", !up);
+            if (up) body.put("is_upvote", true);
+            else body.put("is_cancel", true);
         } catch (Exception ignored) {
         }
-        return Http.parse(Http.post(Http.bbs(), "/apihub/api/upvotePost", body).toString());
+        Http.Resp r = Http.parse(Http.postBbs("/apihub/sapi/upvotePost", body.toString(), null).toString());
+        if (r.code == -10001 || r.code == -100 || r.code == 404) {
+            JSONObject legacy = new JSONObject();
+            try {
+                legacy.put("post_id", postId);
+                legacy.put("is_upvote", up);
+                legacy.put("is_cancel", !up);
+            } catch (Exception ignored) {
+            }
+            r = Http.parse(Http.postBbs("/apihub/api/upvotePost", legacy.toString(), null).toString());
+        }
+        return r;
     }
 
     /** 评论点赞/取消：主楼与楼中楼共用，is_cancel=true 表示取消点赞。 */

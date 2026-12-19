@@ -57,8 +57,7 @@ public class FeedbackActivity extends Activity {
         TextView title = Ui.bold(this, "把问题反馈到 GitHub", 15, Ui.TEXT);
         content.addView(title);
 
-        TextView desc = Ui.text(this, "闪退、功能异常、界面问题或功能建议，都请提交到公开仓库。"
-                + "提交后由豆包每天 04:00 汇总前一天的新反馈，评估并安排维护版本。", 10, Ui.SUB);
+        TextView desc = Ui.text(this, "闪退、功能异常、界面问题或建议，请提交到公开仓库。", 10, Ui.SUB);
         desc.setLineSpacing(0, 1.18f);
         desc.setPadding(0, Ui.dp(this, 5), 0, Ui.dp(this, 8));
         content.addView(desc);

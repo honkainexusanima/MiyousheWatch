@@ -75,7 +75,7 @@ public class MeTab extends BaseTab {
         }
 
         addGroup(content, "设置", "settings", new View[]{
-                menu("展示信息设置", "控制他人访问主页时可见的帖子 / 评论 / 收藏", v -> {
+                menu("展示信息设置", "主页展示范围", v -> {
                     if (Prefs.loggedIn()) act.startActivity(new android.content.Intent(act, PrivacyActivity.class));
                     else act.openLogin();
                 }),
@@ -86,102 +86,102 @@ public class MeTab extends BaseTab {
                     act.recreate();
                 }),
                 menu("无图省流模式", Prefs.getBool("no_image", false)
-                        ? "当前：开启 · 大图不自动加载" : "当前：关闭 · 正常加载图片", v -> {
+                        ? "当前：开启" : "当前：关闭", v -> {
                     Prefs.setBool("no_image", !Prefs.getBool("no_image", false));
                     Ui.toast(act, Prefs.getBool("no_image", false) ? "已开启无图省流" : "已关闭无图省流");
                     act.recreate();
                 }),
                 menu("仅 Wi-Fi 加载大图", Prefs.getBool("wifi_only_images", false)
-                        ? "当前：开启 · 移动网络只读缓存" : "当前：关闭 · 移动网络也加载大图", v -> {
+                        ? "当前：开启" : "当前：关闭", v -> {
                     Prefs.setBool("wifi_only_images", !Prefs.getBool("wifi_only_images", false));
                     Ui.toast(act, Prefs.getBool("wifi_only_images", false)
                             ? "已开启，移动网络不再下载新大图" : "已关闭，移动网络正常加载大图");
                 }),
-                menu("显示与字体大小", "界面 / 字体分别无级调节", v -> displayDialog()),
-                menu("语言", Lang.tr("当前：") + Lang.name() + Lang.tr(" · 语言包按需下载"), v ->
+                menu("显示与字体大小", "界面与字体大小", v -> displayDialog()),
+                menu("语言", Lang.tr("当前：") + Lang.name(), v ->
                         act.startActivity(new android.content.Intent(act, LanguageActivity.class))),
                 menu("字体", "当前：" + FontManager.name(), v ->
                         act.startActivity(new android.content.Intent(act, FontActivity.class))),
                 menu("应用图标", "当前：" + IconSwitcher.label(), v -> IconSwitcher.showDialog(act)),
-                menu("自定义桌面图标", "导入图片，修改图标下的文字", v ->
+                menu("自定义桌面图标", "图标与文字", v ->
                         act.startActivity(new android.content.Intent(act, CustomIconActivity.class))),
                 menu("更新下载源", updateSourceLabel(), v -> updateSourceDialog()),
-                menu("本地缓存与下载", "分类查看视频/图片/帖子/评论与下载进度", v -> act.showTab(6)),
-                menu("内存与性能", "省内存模式 · 图片缓存上限 · 实时堆占用", v -> memoryDialog()),
-                menu("关闭电池优化", BatteryOptimization.status(act) + " · 提高定时签到稳定性",
+                menu("本地缓存与下载", "缓存与下载", v -> act.showTab(6)),
+                menu("内存与性能", "省内存 · 缓存上限", v -> memoryDialog()),
+                menu("关闭电池优化", BatteryOptimization.status(act),
                         v -> BatteryOptimization.open(act)),
                 menu("隐藏已浏览帖子", Prefs.getBool("hide_read", false)
-                        ? "当前：开启 · 首页过滤看过的帖子" : "当前：关闭 · 首页显示全部", v -> {
+                        ? "当前：开启" : "当前：关闭", v -> {
                     Prefs.setBool("hide_read", !Prefs.getBool("hide_read", false));
                     Ui.toast(act, Prefs.getBool("hide_read", false)
                             ? "已开启隐藏已浏览帖子" : "已关闭隐藏");
                 }),
                 menu("首页屏蔽词", BlockWords.count() == 0
-                        ? "未设置 · 按标题和正文过滤" : "已设置 " + BlockWords.count() + " 个词 · 首页过滤",
+                        ? "未设置" : "已设置 " + BlockWords.count() + " 个词",
                         v -> blockWordsDialog()),
-                menu("应用数据迁移", "账号、签到方案、全部设置一键导出/导入", v ->
+                menu("应用数据迁移", "导出 / 导入全部数据", v ->
                         act.startActivity(new android.content.Intent(act, BackupActivity.class))),
                 menu("清理图片缓存", "释放手表存储", v -> clearCache())
         });
 
         addGroup(content, "功能", "features", new View[]{
-                menu("扫一扫登录其他设备", "扫描游戏登录码或米游社网页登录码，确认登录", v -> {
+                menu("扫一扫登录其他设备", "扫码确认登录", v -> {
                     if (!Prefs.loggedIn()) { act.openLogin(); return; }
                     act.startActivity(new android.content.Intent(act, ScanExtActivity.class));
                 }),
-                menu("氵帖", "预设多篇内容，按间隔批量发帖", v -> {
+                menu("氵帖", "多篇定时发布", v -> {
                     if (Prefs.loggedIn()) act.startActivity(new android.content.Intent(act, WaterPostActivity.class));
                     else act.openLogin();
                 }),
-                menu("签到方案", "签到工具 + 社区经验合并 · 自选项目一键执行", v -> {
+                menu("签到", "社区 / 游戏 / 云游戏一次执行", v -> {
                     if (!VenusAuth.loggedIn()) act.startActivity(new android.content.Intent(act, VenusLoginActivity.class));
                     else act.startActivity(new android.content.Intent(act, CheckInPlanActivity.class));
                 }),
-                menu("签到记录", "最近 30 次手动/定时签到的结果", v ->
+                menu("签到记录", "最近 30 次结果", v ->
                         act.startActivity(new android.content.Intent(act, CheckInHistoryActivity.class))),
-                menu("社区经验", "国服 9 社区频道经验 · 可切换", v -> {
+                menu("社区经验", "9 个社区经验任务", v -> {
                     if (Prefs.loggedIn()) act.startActivity(new android.content.Intent(act, CommunityExpActivity.class));
                     else act.openLogin();
                 }),
-                menu("我的游戏角色", "绑定角色、UID、战绩", v -> {
+                menu("我的游戏角色", "角色与战绩", v -> {
                     if (Prefs.loggedIn()) act.startActivity(new android.content.Intent(act, RoleActivity.class));
                     else act.openLogin();
                 }),
-                menu("签到工具", "签到 / 抽卡链接 / 云游戏", v -> act.openVenus()),
-                menu("星布谷地卡池", "官方概率 · 10 抽保底 · 花费分析", v ->
+                menu("抽卡与云游戏", "抽卡链接 · 云游戏时长", v -> act.openVenus()),
+                menu("星布谷地卡池", "概率与花费", v ->
                         act.startActivity(new android.content.Intent(act, PlanetGachaActivity.class))),
-                menu("我的帖子", "帖子与转发动态合并显示", v -> openMine(0)),
-                menu("我的评论", "我评论过的帖子", v -> openMine(1)),
-                menu("我的合集", "我创建的帖子合集", v -> openMine(2)),
+                menu("我的帖子", "帖子与转发", v -> openMine(0)),
+                menu("我的评论", "评论过的帖子", v -> openMine(1)),
+                menu("我的合集", "我创建的合集", v -> openMine(2)),
                 menu("关注列表", "我关注的人", v -> openMine(3)),
                 menu("粉丝列表", "关注我的人", v -> openMine(4)),
                 menu("我的收藏", "收藏的帖子", v -> openMine(5)),
-                menu("稍后读", "本地帖子清单，最多 60 条", v ->
+                menu("稍后读", "本地，最多 60 条", v ->
                         act.startActivity(new android.content.Intent(act, ReadLaterActivity.class))),
-                menu("浏览历史", "最近看过的帖子，最多 40 条", v ->
+                menu("浏览历史", "本地，最多 40 条", v ->
                         act.startActivity(new android.content.Intent(act, HistoryActivity.class))),
-                menu("私信", "会话列表与聊天记录（只读）", v -> {
+                menu("私信", "只读", v -> {
                     if (Prefs.loggedIn()) act.startActivity(new android.content.Intent(act, ChatListActivity.class));
                     else act.openLogin();
                 })
         });
 
         addGroup(content, "个人账户", "account", new View[]{
-                menu("账号切换 / 添加", "多账号保存，一键切换", v -> accountDialog()),
-                menu("Cookie 导入 / 导出", "主账号与签到工具独立保存", v ->
+                menu("账号切换 / 添加", "多账号保存", v -> accountDialog()),
+                menu("Cookie 导入 / 导出", "两个账号独立保存", v ->
                         act.startActivity(new android.content.Intent(act, CookieActivity.class))),
-                menu("编辑资料", "昵称 / 头像 / 签名（官方账号中心）", v -> {
+                menu("编辑资料", "网页账号中心", v -> {
                     if (Prefs.loggedIn()) act.openWeb(Http.userWeb(), Community.label() + " 账号中心");
                     else act.openLogin();
                 })
         });
 
         addGroup(content, "关于", "about", new View[]{
-                menu("GitHub 问题反馈", "扫码打开 Issues（备用）", v ->
+                menu("问题反馈", "GitHub Issues", v ->
                         act.startActivity(new android.content.Intent(act, FeedbackActivity.class))),
-                menu("GitHub 项目主页", "源码 / 更新记录 / 问题反馈", v ->
+                menu("项目主页", "源码与更新记录", v ->
                         act.openWeb(GITHUB_PROJECT, "GitHub 项目")),
-                menu("关于米游社手表版", currentVersionName() + " · 检查更新 · armv7a", v -> about())
+                menu("关于米游社手表版", currentVersionName() + " · armv7a", v -> about())
         });
 
         renderGuest();
@@ -688,12 +688,8 @@ public class MeTab extends BaseTab {
         final String version = currentVersionName();
         Lang.builder(act)
                 .setTitle("米游社手表版 " + version)
-                .setMessage("armv7a 通用版 · 无第三方依赖\n\n"
-                        + "数据来自米游社公开/登录态接口，与官方 App 同账号。\n"
-                        + "发帖、消息、关注、签到、抽卡记录均可使用。\n\n"
-                        + "检查更新通过 GitHub 读取版本清单；有新版本时显示更新内容，并使用 GitHub Release 直链下载，校验 SHA-256 后交给系统安装器。\n\n"
-                        + "项目主页：github.com/honkainexusanima/MiyousheWatch-update\n\n"
-                        + "本应用为第三方客户端，非米哈游官方产品。")
+                .setMessage("armv7a · 第三方客户端，非米哈游官方产品\n\n"
+                        + "项目主页：github.com/honkainexusanima/MiyousheWatch-update")
                 .setPositiveButton("检查更新", (d, w) -> checkUpdate())
                 .setNeutralButton("GitHub 项目", (d, w) ->
                         act.openWeb(GITHUB_PROJECT, "GitHub 项目"))
@@ -724,7 +720,7 @@ public class MeTab extends BaseTab {
                 return;
             }
             String notes = info.notes == null ? "" : info.notes.trim();
-            if (notes.isEmpty()) notes = "包含问题修复与体验改进。";
+            if (notes.isEmpty()) notes = "问题修复与体验改进。";
             Lang.builder(act)
                     .setTitle("发现新版本 " + info.versionName)
                     .setMessage("当前版本 " + currentVersionName()
