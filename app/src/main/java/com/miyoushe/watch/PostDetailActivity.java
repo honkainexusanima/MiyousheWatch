@@ -125,6 +125,26 @@ public class PostDetailActivity extends Activity {
     }
 
     private void render() {
+        try {
+            renderInner();
+        } catch (Throwable e) {
+            // 渲染期出错不能把整个页面带崩：退化成文字提示，仍可返回或去网页版。
+            try {
+                content.removeAllViews();
+                String msg = String.valueOf(e);
+                if (msg.length() > 200) msg = msg.substring(0, 200);
+                content.addView(Widgets.hint(this, "帖子显示失败：" + msg, "重试", v -> recreate()));
+                TextView web = Ui.text(this, "改为在网页版打开", 10, Ui.ACCENT);
+                web.setGravity(Gravity.CENTER);
+                web.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+                web.setOnClickListener(v -> openWebLink(Http.web() + Community.postPath() + postId));
+                content.addView(web);
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private void renderInner() {
         content.removeAllViews();
         TextView title = Ui.bold(this, post.title.isEmpty() ? "无标题" : post.title, 17, Ui.TEXT);
         title.setLineSpacing(0, 1.15f);

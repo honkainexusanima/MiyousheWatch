@@ -7,7 +7,17 @@ VER="${VER:?需要 VER}"
 CODE="${CODE:?需要 CODE}"
 OUT="build"
 APPNAME="MiyousheWatch"
-TARBALLS=(x64:/tmp/macjre/mac-x64.tar.gz:macos-x64 arm64:/tmp/macjre/mac-arm64.tar.gz:macos-arm64)
+JRE_DIR="${JRE_DIR:-$(pwd)/.macjre}"
+mkdir -p "$JRE_DIR"
+base="https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2"
+for a in x64 aarch64; do
+  f="$JRE_DIR/jre-$a.tar.gz"
+  if [ ! -s "$f" ]; then
+    echo "下载 macOS $a 运行时"
+    curl -fL --retry 3 -o "$f" "$base/OpenJDK17U-jre_${a}_mac_hotspot_17.0.21.1_2.tar.gz"
+  fi
+done
+TARBALLS=(x64:$JRE_DIR/jre-x64.tar.gz:macos-x64 arm64:$JRE_DIR/jre-aarch64.tar.gz:macos-arm64)
 
 mktplist() { # $1=version $2=code
 cat <<EOF

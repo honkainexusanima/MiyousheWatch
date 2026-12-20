@@ -12,6 +12,7 @@ public class App extends Application {
     public void onCreate() {
         super.onCreate();
         instance = this;
+        CrashLog.install(this);
         Prefs.init(this);
         ImageLoader.configure();
         Community.init(this);

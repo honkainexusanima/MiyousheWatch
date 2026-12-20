@@ -70,6 +70,8 @@ public class FeedbackActivity extends Activity {
         env.addView(Ui.text(this, "Android " + Build.VERSION.RELEASE + " / API " + Build.VERSION.SDK_INT, 9, Ui.TEXT));
         env.addView(Ui.text(this, "设备 " + manufacturer() + " " + model(), 9, Ui.TEXT));
         env.addView(Ui.text(this, "ABI " + abi(), 9, Ui.SUB));
+        final String crash = CrashLog.summary(this);
+        if (!crash.isEmpty()) env.addView(Ui.text(this, "上次崩溃 " + crash, 9, Ui.RED));
         env.addView(Ui.text(this, "请勿填写 Cookie、密码、手机号等隐私信息", 9, Ui.RED));
         content.addView(env);
 
@@ -109,6 +111,14 @@ public class FeedbackActivity extends Activity {
         LinearLayout.LayoutParams elp = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 38));
         elp.topMargin = Ui.dp(this, 6);
         content.addView(copyEnv, elp);
+
+        if (CrashLog.has(this)) {
+            Button copyCrash = Ui.button(this, "复制上次崩溃日志");
+            copyCrash.setOnClickListener(v -> copy("崩溃日志", CrashLog.read(this)));
+            LinearLayout.LayoutParams clp = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 38));
+            clp.topMargin = Ui.dp(this, 6);
+            content.addView(copyCrash, clp);
+        }
 
         Button open = Ui.button(this, "在手表浏览器打开");
         open.setOnClickListener(v -> {
