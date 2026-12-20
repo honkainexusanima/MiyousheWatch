@@ -1,0 +1,10 @@
+Package: miyoushe-watch
+Version: 2.1.97
+Section: net
+Priority: optional
+Architecture: amd64
+Installed-Size: 55876
+Maintainer: MiyousheWatch <noreply@example.com>
+Depends: libgtk-3-0, libx11-6, libxext6, libxrender1, libxtst6, libxi6, fonts-noto-cjk
+Description: 米游社桌面版
+ 米游社客户端桌面移植版：首页推荐/视频/官方、论坛、消息通知、私信、搜索、帖子详情与评论、签到。

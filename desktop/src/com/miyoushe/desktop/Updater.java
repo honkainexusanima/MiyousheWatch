@@ -14,8 +14,8 @@ import java.net.URLDecoder;
 public final class Updater {
 
     /** 桌面版版本号，与 update.json 的 desktop.versionCode 对应。 */
-    public static final int VERSION_CODE = 119;
-    public static final String VERSION_NAME = "2.1.96";
+    public static final int VERSION_CODE = 120;
+    public static final String VERSION_NAME = "2.1.97";
 
     private static final String[] MANIFESTS = {
             "https://raw.githubusercontent.com/Winnie8964/MiyousheWatch-update/main/update.json",
@@ -72,11 +72,13 @@ public final class Updater {
         String win = pick(d, "windowsUrl", "winUrl", "windows");
         String deb = pick(d, "debUrl", "linuxDebUrl");
         String linux = pick(d, "linuxUrl", "linuxPortableUrl", "portableUrl");
+        String macX64 = pick(d, "macosX64Url", "macosIntelUrl", "macUrl");
+        String macArm = pick(d, "macosArm64Url", "macosAppleSiliconUrl", "macosUrl");
         String apk = manifest.optString("apkUrlDoubao", manifest.optString("apkUrl", ""));
 
         java.awt.Window owner = parent == null ? null : SwingUtilities.getWindowAncestor(parent);
         JDialog dlg = new JDialog(owner, "检查更新", Dialog.ModalityType.APPLICATION_MODAL);
-        dlg.setSize(560, 380);
+        dlg.setSize(620, 400);
         dlg.setLocationRelativeTo(parent);
         dlg.getContentPane().setBackground(Ui.BG);
 
@@ -116,6 +118,8 @@ public final class Updater {
             if (!win.isEmpty()) bar.add(linkButton("Windows 版", win));
             if (!deb.isEmpty()) bar.add(linkButton("Debian/Ubuntu 版", deb));
             if (!linux.isEmpty()) bar.add(linkButton("Linux 便携版", linux));
+            if (!macX64.isEmpty()) bar.add(linkButton("macOS Intel 版", macX64));
+            if (!macArm.isEmpty()) bar.add(linkButton("macOS 芯片版", macArm));
             if (!apk.isEmpty()) bar.add(linkButton("Android APK", apk));
         }
         JButton close = Ui.button("关闭", false);
