@@ -97,7 +97,9 @@ public class MessageTab extends BaseTab {
         final String category = CATS[cat];
         Ui.bg(() -> {
             try {
-                Http.Resp r = Api.clearUnread(category);
+                Http.Resp r = "system".equals(category)
+                        ? Api.clearChannelUnreadAll()
+                        : Api.clearUnread(category);
                 Ui.ui(() -> {
                     Ui.toast(act, r.ok() ? "已全部标记为已读" : ("操作失败：" + r.msg));
                     if (r.ok()) {

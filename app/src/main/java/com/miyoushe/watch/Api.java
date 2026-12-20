@@ -818,18 +818,44 @@ public final class Api {
     public static Map<String, Integer> unreadCounts() throws IOException {
         Http.Resp r = Http.parse(Http.get(Http.bbs(), "/notification/api/getUserUnreadCount", null).toString());
         Map<String, Integer> out = new HashMap<>();
-        if (r.data == null) return out;
-        JSONObject src = r.data.optJSONObject("count");
-        if (src == null) src = r.data;
-        int reply = intOf(src, "reply", "reply_focus");
-        int mention = intOf(src, "mention", "active_mention", "active_mention_focus");
-        int comment = intOf(src, "comment");
-        int system = intOf(src, "system");
-        out.put("reply", reply);
-        out.put("active_mention", mention);
-        out.put("comment", comment);
+        if (r.data != null) {
+            JSONObject src = r.data.optJSONObject("count");
+            if (src == null) src = r.data;
+            out.put("reply", intOf(src, "reply", "reply_focus"));
+            out.put("active_mention", intOf(src, "mention", "active_mention", "active_mention_focus"));
+            out.put("comment", intOf(src, "comment"));
+        }
+        // 「系统」这一栏不要用上面接口的 system 字段：它是老的聚合计数，只能由 wapi 清除接口归零，
+        // 而 wapi 在 App 登录态下返回 -100，永远清不掉，会一直显示 99+。
+        // 实时数据在 v2 通知首页的频道卡片里（系统通知、各游戏推送），这里求和。
+        int system = -1;
+        try {
+            system = channelUnreadTotal();
+        } catch (Exception ignored) {
+        }
+        if (system < 0) system = intOf(r.data == null ? new JSONObject() : (r.data.optJSONObject("count") == null
+                ? r.data : r.data.optJSONObject("count")), "system");
         out.put("system", system);
         return out;
+    }
+
+    /** v2 通知首页：各频道（游戏推送、系统通知、福利资讯…）未读数之和。 */
+    public static int channelUnreadTotal() throws IOException {
+        Http.Resp r = Http.parse(Http.get(Http.bbs(), "/notification/api/v2/notificationHome", null).toString());
+        if (r.data == null) return -1;
+        JSONArray cards = r.data.optJSONArray("channel_cards");
+        if (cards == null) return -1;
+        int total = 0;
+        for (int i = 0; i < cards.length(); i++) {
+            JSONObject c = cards.optJSONObject(i);
+            if (c != null) total += c.optInt("unread_count", 0);
+        }
+        return total;
+    }
+
+    /** 把所有频道推送标记为已读（v2 接口，App 登录态可用）。 */
+    public static Http.Resp clearChannelUnreadAll() throws IOException {
+        return Http.parse(Http.postBbs("/notification/api/v2/clearUserAllUnread", "{}", null).toString());
     }
 
     public static Http.Resp followUser(String uid, boolean follow) throws IOException {
