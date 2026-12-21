@@ -19,17 +19,23 @@ public final class CheckInHistory {
         public String summary = "";
         public int success;
         public int failed;
+        public int partial;
         public int verify;
     }
 
     private CheckInHistory() {}
 
     public static void add(String summary, int success, int failed, int verify) {
+        add(summary, success, failed, 0, verify);
+    }
+
+    public static void add(String summary, int success, int failed, int partial, int verify) {
         Entry e = new Entry();
         e.time = System.currentTimeMillis();
         e.summary = shorten(summary);
         e.success = success;
         e.failed = failed;
+        e.partial = partial;
         e.verify = verify;
         JSONArray out = new JSONArray();
         out.put(toJson(e));
@@ -71,6 +77,7 @@ public final class CheckInHistory {
         for (Entry e : items) {
             sb.append(fmt.format(new Date(e.time))).append("\n")
                     .append("成功 ").append(e.success).append(" · 失败 ").append(e.failed);
+            if (e.partial > 0) sb.append(" · 部分 ").append(e.partial);
             if (e.verify > 0) sb.append(" · 极验 ").append(e.verify);
             sb.append('\n');
             if (e.summary.isEmpty()) sb.append("无详细内容");
@@ -94,6 +101,7 @@ public final class CheckInHistory {
             o.put("summary", e.summary);
             o.put("success", e.success);
             o.put("failed", e.failed);
+            o.put("partial", e.partial);
             o.put("verify", e.verify);
         } catch (Exception ignored) {
         }
@@ -106,6 +114,7 @@ public final class CheckInHistory {
         e.summary = o.optString("summary", "");
         e.success = o.optInt("success", 0);
         e.failed = o.optInt("failed", 0);
+        e.partial = o.optInt("partial", 0);
         e.verify = o.optInt("verify", 0);
         return e;
     }

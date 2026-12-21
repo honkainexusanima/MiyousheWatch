@@ -14,8 +14,8 @@ import java.net.URLDecoder;
 public final class Updater {
 
     /** 桌面版版本号，与 update.json 的 desktop.versionCode 对应。 */
-    public static final int VERSION_CODE = 122;
-    public static final String VERSION_NAME = "2.1.99";
+    public static final int VERSION_CODE = 123;
+    public static final String VERSION_NAME = "2.2.00";
 
     private static final String[] MANIFESTS = {
             "https://raw.githubusercontent.com/Winnie8964/MiyousheWatch-update/main/update.json",

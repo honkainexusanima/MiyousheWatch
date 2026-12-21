@@ -61,6 +61,8 @@ public class CheckInPlanActivity extends Activity {
     private static final int MODE_RETRY = 1;
     private static final int MODE_REMAIN = 2;
     private final Set<String> targetIds = new HashSet<>();
+    /** 本轮开始前的状态快照，用来读「部分 x/y」里已完成的数量（排队中会覆盖当前状态）。 */
+    private final java.util.Map<String, String> startStatus = new java.util.HashMap<>();
     /** -1=未探测，0=主账号，1=签到工具账号，2=两个登录态都失效。 */
     private int expMode = -1;
     private volatile Map<String, String> geetestHeaders;
@@ -560,7 +562,7 @@ public class CheckInPlanActivity extends Activity {
             else if (isDone(it)) ok++;
         }
         String text = "已选 " + n + " / " + items.size() + " 项 · 方案可修改，点右上角保存";
-        if (ok + bad > 0) text += " · 今日已完成 " + ok + (bad > 0 ? " · 失败 " + bad : "");
+        if (ok + bad > 0) text += " · 今日已完成 " + ok + (bad > 0 ? " · 未完成 " + bad : "");
         if (summary != null) summary.setText(text);
         if (runBtn != null) runBtn.setText("一键执行（" + n + "）");
         refreshActionButtons();
@@ -601,7 +603,7 @@ public class CheckInPlanActivity extends Activity {
         if (running) return;
         if (countFailed() == 0) {
             refreshActionButtons();
-            Ui.toast(this, "当前没有失败任务");
+            Ui.toast(this, "当前没有未完成的任务");
             return;
         }
         startRun(MODE_RETRY);
@@ -626,6 +628,7 @@ public class CheckInPlanActivity extends Activity {
         }
         CheckInDayState.ensureToday();
         targetIds.clear();
+        startStatus.clear();
         int n = 0;
         for (Item it : items) {
             if (!it.selected) continue;
@@ -637,7 +640,7 @@ public class CheckInPlanActivity extends Activity {
             n++;
         }
         if (n == 0) {
-            Ui.toast(this, mode == MODE_RETRY ? "当前没有失败任务"
+            Ui.toast(this, mode == MODE_RETRY ? "当前没有未完成的任务"
                     : mode == MODE_REMAIN ? "今天的任务都已执行" : "请先勾选签到项目");
             refreshActionButtons();
             return;
@@ -654,9 +657,10 @@ public class CheckInPlanActivity extends Activity {
         log.setText("");
         for (Item it : items) {
             if (mode != MODE_ALL && !targetIds.contains(it.id)) continue;
+            if (it.selected && it.status != null) startStatus.put(it.id, it.status);
             setStatus(it, it.selected ? "排队中" : "未选", Ui.SUB);
         }
-        append(mode == MODE_RETRY ? "开始重试 " + n + " 项失败任务"
+        append(mode == MODE_RETRY ? "开始重试 " + n + " 项未完成任务"
                 : mode == MODE_REMAIN ? "开始执行剩余 " + n + " 项任务"
                 : "开始执行 " + n + " 项");
         Ui.bg(this::executeAll);
@@ -666,12 +670,32 @@ public class CheckInPlanActivity extends Activity {
         return it.selected && (runMode == MODE_ALL || targetIds.contains(it.id));
     }
 
-    /** 今天的记录里有失败结果。 */
+    /** 今天的记录里有失败，或只完成了一部分（部分 1/2 这类），都算未完成、可重试。 */
     private boolean isRetryable(Item it) {
         if (!it.selected || it.status == null) return false;
         String s = it.status;
+        if (isPartial(s)) return true;
         if (VenusDaily.isBad(s)) return true;
         return s.contains("失败") || s.startsWith("未配置") || s.equals("无可用帖子");
+    }
+
+    /** 「部分 1/2」这种跑了一半的状态。 */
+    private static boolean isPartial(String s) {
+        return s != null && s.startsWith("部分 ");
+    }
+
+    /** 从「部分 x/y」里取出已经完成的次数，用来只补做剩下的。 */
+    private static int partialDone(String s, int total) {
+        if (!isPartial(s)) return 0;
+        try {
+            String body = s.substring(3).trim();
+            int slash = body.indexOf('/');
+            if (slash > 0) body = body.substring(0, slash);
+            int n = Integer.parseInt(body.trim());
+            return Math.max(0, Math.min(n, total));
+        } catch (Exception e) {
+            return 0;
+        }
     }
 
     /** 今天已经跑出结果（成功或失败都算），用来区分“剩余”。 */
@@ -703,7 +727,7 @@ public class CheckInPlanActivity extends Activity {
         if (retryBtn == null || remainBtn == null) return;
         int bad = running ? 0 : countFailed();
         if (bad > 0) {
-            retryBtn.setText("重试失败任务 " + bad + " 项");
+            retryBtn.setText("重试未完成 " + bad + " 项");
             retryBtn.setVisibility(View.VISIBLE);
         } else {
             retryBtn.setVisibility(View.GONE);
@@ -753,12 +777,14 @@ public class CheckInPlanActivity extends Activity {
     }
 
     private void saveCheckInHistory() {
-        int ok = 0, fail = 0, verify = 0;
+        int ok = 0, fail = 0, part = 0, verify = 0;
         for (Item it : items) {
             if (!targeted(it)) continue;
             String s = it.status == null ? "" : it.status;
             if (s.contains("极验") || s.equals("需验证")) {
                 verify++;
+            } else if (isPartial(s)) {
+                part++;
             } else if (VenusDaily.isBad(s) || s.startsWith("未配置")) {
                 fail++;
             } else if (!s.equals("未选") && !s.equals("待执行") && !s.equals("排队中")) {
@@ -766,7 +792,7 @@ public class CheckInPlanActivity extends Activity {
             }
         }
         String logText = log == null ? "" : log.getText().toString();
-        CheckInHistory.add(logText, ok, fail, verify);
+        CheckInHistory.add(logText, ok, fail, part, verify);
     }
 
     private int runSignTasks() {
@@ -937,13 +963,14 @@ public class CheckInPlanActivity extends Activity {
 
     private void doPosts(Item it) {
         if (!targeted(it)) return;
+        int ok = partialDone(startStatus.get(it.id), 2);
         setStatus(it, "执行中", Ui.GOLD);
-        int ok = 0;
+        if (ok > 0) append("今天已发 " + ok + "/2 篇，只补发剩余 " + (2 - ok) + " 篇");
         String[] titles = {community + "日常闲聊 · 今天的一点记录", community + "打卡 · 路过留个脚印"};
         String[] bodies = {
                 "今天也来" + community + "逛逛，随手记录一下。大家今天都在做什么？",
                 "在" + community + "打卡，愿今天顺顺利利，也祝大家玩得开心。"};
-        for (int i = 0; i < 2; i++) {
+        for (int i = ok; i < 2; i++) {
             String title = titles[i] + " " + (System.currentTimeMillis() % 10000);
             String body = bodies[i] + "\n" + ExpFooter.postLine();
             append("发主帖 " + (i + 1) + "/2：" + title);
@@ -1007,6 +1034,7 @@ public class CheckInPlanActivity extends Activity {
 
     private void doComments(Item it) {
         if (!targeted(it)) return;
+        int sent = partialDone(startStatus.get(it.id), 3);
         setStatus(it, "执行中", Ui.GOLD);
         bindExpAccount();
         String postId = pickPost();
@@ -1020,8 +1048,9 @@ public class CheckInPlanActivity extends Activity {
                 "路过支持一下，写得不错～",
                 community + "打卡，今天也来逛逛，留个脚印。",
                 "顶一下，祝" + community + "越来越好，大家开心。"};
-        int ok = 0;
-        for (int i = 0; i < 3; i++) {
+        int ok = sent;
+        if (sent > 0) append("今天已发 " + sent + "/3 条评论，只补发剩余 " + (3 - sent) + " 条");
+        for (int i = sent; i < 3; i++) {
             append("发评论 " + (i + 1) + "/3");
             boolean done = false;
             for (String target : pickTargets(postId)) {
@@ -1058,8 +1087,9 @@ public class CheckInPlanActivity extends Activity {
 
     private void doLikes(Item it) {
         if (!targeted(it)) return;
+        int ok = partialDone(startStatus.get(it.id), 10);
         setStatus(it, "执行中", Ui.GOLD);
-        int ok = 0;
+        if (ok > 0) append("今天已赞 " + ok + "/10，只补剩余 " + (10 - ok) + " 个");
         bindExpAccount();
         try {
             Model.Page<Model.Post> page = Api.forumPosts(forumId, 0, "");
@@ -1067,6 +1097,8 @@ public class CheckInPlanActivity extends Activity {
             for (int i = 0; i < n && ok < 10; i++) {
                 Model.Post p = page.list.get(i);
                 if (p.id.isEmpty()) continue;
+                // 已经赞过的（含今天早些时候已赞的那部分）跳过，避免重复计数
+                if (p.liked) continue;
                 try {
                     Http.Resp r = Api.upvote(p.id, true);
                     if (r.ok()) {
