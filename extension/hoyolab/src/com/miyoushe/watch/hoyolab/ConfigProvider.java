@@ -21,7 +21,8 @@ public class ConfigProvider extends ContentProvider {
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
         Bundle b = new Bundle();
-        b.putString("bbs", "https://bbs-api-os.hoyolab.com");
+        // 国际服社区接口统一挂在 /community 前缀下；记录卡/战绩接口仍在根路径，由 record 字段单独提供。
+        b.putString("bbs", "https://bbs-api-os.hoyolab.com/community");
         b.putString("bbs_static", "https://bbs-api-os-static.hoyolab.com");
         b.putString("takumi", "https://api-account-os.hoyolab.com");
         b.putString("game", "https://sg-public-api.hoyolab.com");

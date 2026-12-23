@@ -27,11 +27,11 @@ import java.security.MessageDigest;
  * 的 FileProvider 把 APK 交给系统安装器。
  */
 public class HoyolabActivity extends Activity {
-    private static final String EXT_APK_URL = "https://aka.doubaocdn.com/s/D3ctMLZ3TW";
+    private static final String EXT_APK_URL = "https://aka.doubaocdn.com/s/UV8ce6SwhN";
     private static final String EXT_APK_NAME = "MiyousheWatch-HoYoLab-ext-1.0.apk";
     private static final long EXT_APK_SIZE = 12784L;
     private static final String EXT_APK_SHA256 =
-            "0ac0adf3358b4e3582980e97f46fbc1f180ce9f66bb3a7fc581ec060b554a411";
+            "f04f180eb5a0bae5b8dd9b6b900b9638bc768500c78cbcf50198af4758d5f3e0";
     private static final String APK_MIME = "application/vnd.android.package-archive";
 
     private LinearLayout body;
