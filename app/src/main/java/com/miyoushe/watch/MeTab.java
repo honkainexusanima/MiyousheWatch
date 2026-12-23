@@ -30,6 +30,7 @@ import java.io.File;
 public class MeTab extends BaseTab {
     private LinearLayout profileBox;
     private TextView hoyolabSub;
+    private TextView captchaSub;
     private Model.User user;
     private boolean loading;
     private DownloadManager updateDm;
@@ -129,6 +130,7 @@ public class MeTab extends BaseTab {
                     if (!Prefs.loggedIn()) { act.openLogin(); return; }
                     act.startActivity(new android.content.Intent(act, ScanExtActivity.class));
                 }),
+                captchaMenu(),
                 menu("氵帖", "多篇定时发布", v -> {
                     if (Prefs.loggedIn()) act.startActivity(new android.content.Intent(act, WaterPostActivity.class));
                     else act.openLogin();
@@ -276,6 +278,17 @@ public class MeTab extends BaseTab {
                 act.startActivity(new android.content.Intent(act, HoyolabActivity.class)));
         hoyolabSub = (TextView) row.getChildAt(1);
         return row;
+    }
+
+    private View captchaMenu() {
+        LinearLayout row = (LinearLayout) menu("人机验证扩展", captchaStatus(), v ->
+                act.startActivity(new android.content.Intent(act, CaptchaExtActivity.class)));
+        captchaSub = (TextView) row.getChildAt(1);
+        return row;
+    }
+
+    private String captchaStatus() {
+        return CaptchaExt.installed() ? "已安装 · 签到/发帖优先调用" : "未安装 · 按需下载";
     }
 
     private View menu(String title, String sub, View.OnClickListener l) {
@@ -931,6 +944,10 @@ public class MeTab extends BaseTab {
         if (hoyolabSub != null) {
             Community.reload(act);
             hoyolabSub.setText(Community.statusLabel());
+        }
+        CaptchaExt.reload(act);
+        if (captchaSub != null) {
+            captchaSub.setText(captchaStatus());
         }
         if (Prefs.loggedIn()) {
             if (user != null && !user.uid.equals(Prefs.get("uid", ""))) user = null;
