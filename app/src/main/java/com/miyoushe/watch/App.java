@@ -16,6 +16,7 @@ public class App extends Application {
         Prefs.init(this);
         ImageLoader.configure();
         Community.init(this);
+        CaptchaExt.init(this);
         Lang.init(this);
         IconSwitcher.ensure(this);
         Http.init(this);

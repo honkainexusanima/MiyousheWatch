@@ -10,6 +10,8 @@ public final class CheckInStore {
     public static final String K_ALARM_HOUR = "checkin_alarm_hour";
     public static final String K_ALARM_MINUTE = "checkin_alarm_minute";
     public static final String K_SCREEN_ON = "checkin_screen_on";
+    public static final String K_AUTO_WAIT = "checkin_auto_wait_ratelimit";
+    public static final String K_AUTO_RETRY = "checkin_auto_retry_failed";
     public static final String CLOUD_GENSHIN = "cgenshin";
     public static final String CLOUD_ZZZ = "czzz";
 
@@ -22,6 +24,24 @@ public final class CheckInStore {
 
     public static void setScreenOn(boolean on) {
         Prefs.setBool(K_SCREEN_ON, on);
+    }
+
+    /** 遇到限流/操作频繁时，是否自动等待 20 分钟再继续。 */
+    public static boolean autoWaitRatelimit() {
+        return Prefs.getBool(K_AUTO_WAIT, false);
+    }
+
+    public static void setAutoWaitRatelimit(boolean on) {
+        Prefs.setBool(K_AUTO_WAIT, on);
+    }
+
+    /** 失败任务是否自动重试（最多 2 轮，间隔 30 秒）。 */
+    public static boolean autoRetryFailed() {
+        return Prefs.getBool(K_AUTO_RETRY, false);
+    }
+
+    public static void setAutoRetryFailed(boolean on) {
+        Prefs.setBool(K_AUTO_RETRY, on);
     }
 
     public static Set<String> selectedIds() {

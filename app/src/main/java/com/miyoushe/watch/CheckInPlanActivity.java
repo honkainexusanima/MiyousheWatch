@@ -68,6 +68,14 @@ public class CheckInPlanActivity extends Activity {
     private volatile Map<String, String> geetestHeaders;
     private Dialog geetestDialog;
 
+    /** 自动策略：限流等待 20 分钟；失败自动重试最多 2 轮，间隔 30 秒。 */
+    private static final long RATELIMIT_WAIT_MS = 20L * 60_000;
+    private static final long AUTO_RETRY_DELAY_MS = 30_000;
+    private static final int AUTO_RETRY_MAX = 2;
+    private int policyRound;
+    private TextView waitToggle;
+    private TextView retryToggle;
+
     private String community = "星布谷地";
     private String lastPostId = "";
     private int forumId = 950;
@@ -165,6 +173,42 @@ public class CheckInPlanActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT);
         scp.bottomMargin = Ui.dp(this, 4);
         content.addView(screenCard, scp);
+
+        LinearLayout waitCard = Ui.row(this);
+        waitCard.setGravity(Gravity.CENTER_VERTICAL);
+        waitCard.setBackground(Ui.round(Ui.CARD, 10, this));
+        waitCard.setPadding(Ui.dp(this, 8), Ui.dp(this, 7), Ui.dp(this, 8), Ui.dp(this, 7));
+        LinearLayout waitText = Ui.col(this);
+        waitText.addView(Ui.bold(this, "限流自动等待", 11, Ui.TEXT));
+        TextView waitNote = Ui.text(this, "遇到“操作频繁/限流”时等待 20 分钟再继续", 9, Ui.SUB);
+        waitText.addView(waitNote);
+        waitCard.addView(waitText, Ui.lp(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        waitToggle = Ui.text(this, "", 10, Ui.SUB);
+        waitToggle.setGravity(Gravity.CENTER);
+        waitCard.addView(waitToggle);
+        waitCard.setOnClickListener(v -> toggleWait());
+        LinearLayout.LayoutParams wcp = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        wcp.bottomMargin = Ui.dp(this, 4);
+        content.addView(waitCard, wcp);
+
+        LinearLayout retryCard = Ui.row(this);
+        retryCard.setGravity(Gravity.CENTER_VERTICAL);
+        retryCard.setBackground(Ui.round(Ui.CARD, 10, this));
+        retryCard.setPadding(Ui.dp(this, 8), Ui.dp(this, 7), Ui.dp(this, 8), Ui.dp(this, 7));
+        LinearLayout retryText = Ui.col(this);
+        retryText.addView(Ui.bold(this, "失败自动重试", 11, Ui.TEXT));
+        TextView retryNote = Ui.text(this, "失败项最多自动重试 2 轮，间隔 30 秒", 9, Ui.SUB);
+        retryText.addView(retryNote);
+        retryCard.addView(retryText, Ui.lp(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        retryToggle = Ui.text(this, "", 10, Ui.SUB);
+        retryToggle.setGravity(Gravity.CENTER);
+        retryCard.addView(retryToggle);
+        retryCard.setOnClickListener(v -> toggleRetry());
+        LinearLayout.LayoutParams rcp = Ui.lp(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        rcp.bottomMargin = Ui.dp(this, 4);
+        content.addView(retryCard, rcp);
         content.addView(Widgets.section(this, "签到记录", "查看", v ->
                 startActivity(new Intent(this, CheckInHistoryActivity.class))));
 
@@ -199,6 +243,7 @@ public class CheckInPlanActivity extends Activity {
         applyTodayState();
         refreshAlarm();
         refreshScreenOn();
+        refreshPolicyToggles();
         ExpFooter.prefetch();
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 19) {
@@ -212,8 +257,10 @@ public class CheckInPlanActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        CaptchaExt.reload(this);
         refreshAlarm();
         refreshScreenOn();
+        refreshPolicyToggles();
     }
 
     @Override
@@ -248,6 +295,33 @@ public class CheckInPlanActivity extends Activity {
         CheckInStore.setScreenOn(on);
         refreshScreenOn();
         Ui.toast(this, on ? "已保持屏幕常亮" : "已恢复自动熄屏");
+    }
+
+    private void refreshPolicyToggles() {
+        boolean w = CheckInStore.autoWaitRatelimit();
+        if (waitToggle != null) {
+            waitToggle.setText(w ? "已开启" : "点击开启");
+            waitToggle.setTextColor(w ? Ui.GREEN : Ui.SUB);
+        }
+        boolean r = CheckInStore.autoRetryFailed();
+        if (retryToggle != null) {
+            retryToggle.setText(r ? "已开启" : "点击开启");
+            retryToggle.setTextColor(r ? Ui.GREEN : Ui.SUB);
+        }
+    }
+
+    private void toggleWait() {
+        boolean on = !CheckInStore.autoWaitRatelimit();
+        CheckInStore.setAutoWaitRatelimit(on);
+        refreshPolicyToggles();
+        Ui.toast(this, on ? "已开启限流自动等待 20 分钟" : "已关闭限流自动等待");
+    }
+
+    private void toggleRetry() {
+        boolean on = !CheckInStore.autoRetryFailed();
+        CheckInStore.setAutoRetryFailed(on);
+        refreshPolicyToggles();
+        Ui.toast(this, on ? "已开启失败自动重试（2 轮）" : "已关闭失败自动重试");
     }
 
     private void refreshAlarm() {
@@ -649,6 +723,7 @@ public class CheckInPlanActivity extends Activity {
         if (mode == MODE_ALL) savePlan(false);
         running = true;
         geetestRetried = false;
+        policyRound = 0;
         expMode = -1;
         runBtn.setTextColor(Ui.SUB);
         runBtn.setText("执行中…");
@@ -773,6 +848,92 @@ public class CheckInPlanActivity extends Activity {
             append((runMode == MODE_RETRY ? "重试完成"
                     : runMode == MODE_REMAIN ? "剩余任务执行完成" : "执行完成")
                     + " · 结果已写入签到记录");
+            schedulePolicyPass();
+        });
+    }
+
+    /** 限流 / 操作频繁：不纳入普通重试，由自动等待策略单独处理。 */
+    private static boolean isRatelimit(String s) {
+        return s != null && (s.startsWith("限流") || s.contains("操作频繁")
+                || s.contains("过于频繁") || s.contains("频繁"));
+    }
+
+    /** 可自动重试的失败项：排除登录失效、未绑定角色、限流、需极验。 */
+    private static boolean retryableFail(String s) {
+        if (s == null || s.isEmpty()) return false;
+        if (VenusDaily.needsVerify(s)) return false;
+        if (s.contains("登录失效") || s.contains("未绑定角色")) return false;
+        if (isRatelimit(s)) return false;
+        if (isPartial(s)) return true;
+        return VenusDaily.isBad(s) || s.contains("失败");
+    }
+
+    /** 首轮结束后按开关决定：限流先等 20 分钟，其余失败项隔 30 秒重试。 */
+    private void schedulePolicyPass() {
+        if (isFinishing()) return;
+        Ui.bg(() -> {
+            try { Thread.sleep(1_500); } catch (InterruptedException ignored) { return; }
+            if (isFinishing()) return;
+            policyPass();
+        });
+    }
+
+    private void policyPass() {
+        if (isFinishing()) return;
+        List<Item> ratelimit = new ArrayList<>();
+        List<Item> fails = new ArrayList<>();
+        for (Item it : items) {
+            if (!targeted(it)) continue;
+            String s = it.status == null ? "" : it.status;
+            if (isRatelimit(s)) ratelimit.add(it);
+            else if (retryableFail(s)) fails.add(it);
+        }
+        if (!ratelimit.isEmpty() && CheckInStore.autoWaitRatelimit()) {
+            if (sleepWithNotice("检测到「操作频繁/限流」，20 分钟后自动继续（" + ratelimit.size() + " 项）",
+                    RATELIMIT_WAIT_MS)) {
+                resumeItems(ratelimit, "限流后自动续跑");
+            }
+            return;
+        }
+        if (!fails.isEmpty() && CheckInStore.autoRetryFailed() && policyRound < AUTO_RETRY_MAX) {
+            policyRound++;
+            if (sleepWithNotice("失败 " + fails.size() + " 项，30 秒后自动重试（第 "
+                    + policyRound + "/" + AUTO_RETRY_MAX + " 次）", AUTO_RETRY_DELAY_MS)) {
+                resumeItems(fails, "失败自动重试");
+            }
+            return;
+        }
+        policyRound = 0;
+    }
+
+    private boolean sleepWithNotice(String msg, long ms) {
+        append(msg);
+        long waited = 0;
+        while (waited < ms) {
+            if (isFinishing()) return false;
+            long slice = Math.min(10_000, ms - waited);
+            try { Thread.sleep(slice); } catch (InterruptedException e) { return false; }
+            waited += slice;
+        }
+        return !isFinishing();
+    }
+
+    private void resumeItems(List<Item> list, String label) {
+        targetIds.clear();
+        startStatus.clear();
+        for (Item it : list) targetIds.add(it.id);
+        runMode = MODE_RETRY;
+        Ui.ui(() -> {
+            if (isFinishing()) return;
+            running = true;
+            runBtn.setTextColor(Ui.SUB);
+            runBtn.setText("执行中…");
+            for (Item it : items) {
+                if (it.selected && it.status != null) startStatus.put(it.id, it.status);
+                if (targetIds.contains(it.id)) setStatus(it, "排队中", Ui.SUB);
+            }
+            append("开始" + label + " " + list.size() + " 项");
+            Ui.bg(this::executeAll);
         });
     }
 
@@ -1265,21 +1426,35 @@ public class CheckInPlanActivity extends Activity {
                     Ui.toast(this, ff);
                     return;
                 }
-                geetestDialog = GeetestDialog.show(this, fgt, fch, fnew, validateJson -> {
-                    geetestShowing = false;
-                    geetestDialog = null;
-                    if (validateJson == null) {
-                        append("已取消极验验证");
+                // 优先交给可选验证扩展包自动求解；未安装 / 未配置 / 求解失败再回退内置手动窗口。
+                append("正在尝试验证扩展…");
+                Ui.bg(() -> {
+                    String solved = CaptchaExt.solveBlocking(this, fgt, fch, fnew);
+                    if (solved != null) {
+                        geetestShowing = false;
+                        append("验证扩展已通过");
+                        finishGeetest(fch, solved, after);
                         return;
                     }
-                    finishGeetest(fch, validateJson, after);
+                    Ui.ui(() -> {
+                        if (isFinishing()) return;
+                        geetestDialog = GeetestDialog.show(this, fgt, fch, fnew, validateJson -> {
+                            geetestShowing = false;
+                            geetestDialog = null;
+                            if (validateJson == null) {
+                                append("已取消极验验证");
+                                return;
+                            }
+                            finishGeetest(fch, validateJson, after);
+                        });
+                        if (geetestDialog == null) {
+                            geetestShowing = false;
+                            Ui.toast(this, "无法打开验证窗口");
+                        } else {
+                            append("已打开极验窗口");
+                        }
+                    });
                 });
-                if (geetestDialog == null) {
-                    geetestShowing = false;
-                    Ui.toast(this, "无法打开验证窗口");
-                } else {
-                    append("已打开极验窗口");
-                }
             });
         });
     }

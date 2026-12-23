@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.miyoushe.watch"
-    android:versionCode="124"
-    android:versionName="2.2.01">
+    android:versionCode="125"
+    android:versionName="2.2.02">
 
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="33" />
 
@@ -25,10 +25,15 @@
     <permission
         android:name="com.miyoushe.watch.READ_SESSION"
         android:protectionLevel="signature" />
+    <permission
+        android:name="com.miyoushe.watch.captcha.READ_CONFIG"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="com.miyoushe.watch.captcha.READ_CONFIG" />
 
     <queries>
         <package android:name="com.miyoushe.watch.hoyolab" />
         <package android:name="com.miyoushe.watch.scan" />
+        <package android:name="com.miyoushe.watch.captcha" />
     </queries>
 
     <uses-feature android:name="android.hardware.type.watch" android:required="false" />
