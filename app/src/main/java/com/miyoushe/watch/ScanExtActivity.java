@@ -28,13 +28,13 @@ import java.security.MessageDigest;
  */
 public class ScanExtActivity extends Activity {
     // 构建扩展包后填入实际 CDN 地址、大小和 SHA-256。
-    private static final String EXT_APK_URL = "https://aka.doubaocdn.com/s/eimL7gZnul";
-    private static final String EXT_APK_NAME = "MiyousheWatch-Scan-ext-1.3.apk";
+    private static final String EXT_APK_URL = "https://aka.doubaocdn.com/s/sAHhFI362p";
+    private static final String EXT_APK_NAME = "MiyousheWatch-Scan-ext-1.4.apk";
     private static final long EXT_APK_SIZE = 57841L;
     private static final String EXT_APK_SHA256 =
-            "6733ceb09671c486023ef730199134112bab92a0ffa39c6eb6745fa4b6daf5a8";
+            "ccedac5a1a2e3a1d81d7ebd833afb2a384d388c43543fd6312acdc696a3315df";
     private static final String EXT_PACKAGE = "com.miyoushe.watch.scan";
-    private static final long EXT_VERSION_CODE = 4L;
+    private static final long EXT_VERSION_CODE = 5L;
     private static final String EXT_ACTIVITY = "com.miyoushe.watch.scan.ScanEntryActivity";
     private static final String APK_MIME = "application/vnd.android.package-archive";
 
@@ -154,7 +154,7 @@ public class ScanExtActivity extends Activity {
             body.addView(extensionCard());
             status.setText(packagePresent()
                     ? (signaturesMatch()
-                        ? "扩展版本过旧，请下载 1.1 覆盖安装。"
+                        ? "扩展版本过旧，请下载 1.4 覆盖安装。"
                         : "扩展包签名与主应用不一致，请卸载后重新安装。")
                     : "扫码功能不在主安装包内，按需下载扩展后使用。");
         }
@@ -176,7 +176,7 @@ public class ScanExtActivity extends Activity {
         card.setLayoutParams(clp);
 
         LinearLayout head = Ui.row(this);
-        head.addView(Ui.bold(this, "扫码登录扩展 1.1", 12, Ui.TEXT),
+        head.addView(Ui.bold(this, "扫码登录扩展 1.4", 12, Ui.TEXT),
                 Ui.lp(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         head.addView(Ui.text(this, "APK · " + sizeLabel(EXT_APK_SIZE), 9, Ui.SUB));
         card.addView(head);

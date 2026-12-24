@@ -33,6 +33,7 @@ import com.google.zxing.DecodeHintType;
 import com.google.zxing.PlanarYUVLuminanceSource;
 import com.google.zxing.RGBLuminanceSource;
 import com.google.zxing.Result;
+import com.google.zxing.common.GlobalHistogramBinarizer;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeReader;
 
@@ -253,18 +254,53 @@ public class ScanLoginActivity extends Activity implements SurfaceHolder.Callbac
             Bitmap bmp = BitmapFactory.decodeStream(in, null, o2);
             close(in);
             if (bmp == null) return null;
-            int w = bmp.getWidth(), h = bmp.getHeight();
-            int[] px = new int[w * h];
-            bmp.getPixels(px, 0, w, 0, 0, w, h);
-            bmp.recycle();
-            RGBLuminanceSource src = new RGBLuminanceSource(w, h, px);
-            BinaryBitmap bb = new BinaryBitmap(new HybridBinarizer(src));
-            Result r = new QRCodeReader().decode(bb, hints());
-            return r == null ? null : r.getText();
+            String text = decodeBitmap(bmp);
+            if (text != null) return text;
+            // 截图里二维码很小时，模块只有一两个像素，放大后再解一遍
+            if (Math.min(bmp.getWidth(), bmp.getHeight()) < 420) {
+                Bitmap big = Bitmap.createScaledBitmap(bmp,
+                        bmp.getWidth() * 2, bmp.getHeight() * 2, true);
+                bmp.recycle();
+                if (big != null) {
+                    text = decodeBitmap(big);
+                    big.recycle();
+                    return text;
+                }
+            }
+            return null;
         } catch (Throwable e) {
             return null;
         } finally {
             close(in);
+        }
+    }
+
+    private static String decodeBitmap(Bitmap bmp) {
+        try {
+            int w = bmp.getWidth(), h = bmp.getHeight();
+            int[] px = new int[w * h];
+            bmp.getPixels(px, 0, w, 0, 0, w, h);
+            RGBLuminanceSource src = new RGBLuminanceSource(w, h, px);
+            Result r = decodeSource(src);
+            return r == null ? null : r.getText();
+        } catch (Throwable e) {
+            return null;
+        }
+    }
+
+    /** 同一亮度源依次用两种二值化器解码：Hybrid 适合常规明暗图，GlobalHistogram 适合高对比/发灰截图。 */
+    private static Result decodeSource(com.google.zxing.LuminanceSource src) {
+        QRCodeReader reader = new QRCodeReader();
+        try {
+            Result r = reader.decode(new BinaryBitmap(new HybridBinarizer(src)), hints());
+            if (r != null) return r;
+        } catch (Throwable ignored) {
+        }
+        try {
+            return new QRCodeReader().decode(
+                    new BinaryBitmap(new GlobalHistogramBinarizer(src)), hints());
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -417,9 +453,10 @@ public class ScanLoginActivity extends Activity implements SurfaceHolder.Callbac
     /**
      * 整帧扫不出就依次扫中央方形区域：手表/手机摄像头视野很宽，
      * 二维码只占中间一小块时，整帧缩到 640×480 后模块只剩两三个像素，必然识别不了。
+     * 档位从大到小覆盖贴脸到远摄；每档两种二值化器各试一次。
      */
     private String decodeFrame(byte[] data, int w, int h) {
-        int[] percents = {0, 76, 54};
+        int[] percents = {0, 84, 66, 50, 36};
         for (int pct : percents) {
             try {
                 PlanarYUVLuminanceSource src;
@@ -432,7 +469,7 @@ public class ScanLoginActivity extends Activity implements SurfaceHolder.Callbac
                     int top = (h - side) / 2;
                     src = new PlanarYUVLuminanceSource(data, w, h, left, top, side, side, false);
                 }
-                Result r = new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(src)), hints());
+                Result r = decodeSource(src);
                 if (r != null && r.getText() != null) return r.getText();
             } catch (Throwable ignored) {
             }

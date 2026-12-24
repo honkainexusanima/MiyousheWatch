@@ -30,7 +30,7 @@ cp "$OUT/base.apk" "$OUT/unsigned.apk"
 (cd "$OUT/dex" && zip -q -j "$OUT/unsigned.apk" classes.dex)
 "$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
 "$BT/apksigner" sign --ks "$ROOT/keystore.jks" --ks-pass pass:miyoushewatch \
-  --key-pass pass:miyoushewatch --out "$OUT/MiyousheWatch-Scan-ext-1.3.apk" "$OUT/aligned.apk"
-"$BT/zipalign" -c 4 "$OUT/MiyousheWatch-Scan-ext-1.3.apk"
-echo "OK: $OUT/MiyousheWatch-Scan-ext-1.3.apk"
-ls -lh "$OUT/MiyousheWatch-Scan-ext-1.3.apk"
+  --key-pass pass:miyoushewatch --out "$OUT/MiyousheWatch-Scan-ext-1.4.apk" "$OUT/aligned.apk"
+"$BT/zipalign" -c 4 "$OUT/MiyousheWatch-Scan-ext-1.4.apk"
+echo "OK: $OUT/MiyousheWatch-Scan-ext-1.4.apk"
+ls -lh "$OUT/MiyousheWatch-Scan-ext-1.4.apk"

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.miyoushe.watch"
-    android:versionCode="126"
-    android:versionName="2.2.03">
+    android:versionCode="127"
+    android:versionName="2.2.04">
 
     <uses-sdk android:minSdkVersion="19" android:targetSdkVersion="33" />
 
@@ -140,6 +140,30 @@
         <activity android:name=".LoginActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".VenusLoginActivity" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".QrLoginActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity
+            android:name=".QrConfirmActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/AppTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="user.mihoyo.com" />
+                <data android:pathPattern="/login-platform/.*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="user.mihoyo.com" />
+                <data android:pathPattern="/qr_code_in_game.html" />
+            </intent-filter>
+        </activity>
         <activity android:name=".CookieActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".BackupActivity" android:configChanges="orientation|screenSize|keyboardHidden" />
         <receiver
